@@ -6,6 +6,7 @@ import { getApiV1BaseUrl, getMobileRegistrationKey } from "./config";
 export interface ApiError {
   message: string;
   status: number;
+  code?: string;
 }
 
 const DEFAULT_FETCH_TIMEOUT_MS = 45_000;
@@ -86,13 +87,22 @@ export async function apiFetchJson<T>(
 
   if (!response.ok) {
     let errorMessage = "Request failed";
+    let errorCode: string | undefined;
     try {
-      const errJson = JSON.parse(text) as { message?: string; error?: string };
+      const errJson = JSON.parse(text) as {
+        message?: string;
+        error?: string;
+        code?: string;
+      };
       errorMessage = errJson.message || errJson.error || errorMessage;
+      if (typeof errJson.code === "string" && errJson.code.length > 0) {
+        errorCode = errJson.code;
+      }
     } catch {
       errorMessage = text || errorMessage;
     }
     const err: ApiError = { message: errorMessage, status: response.status };
+    if (errorCode) err.code = errorCode;
     throw err;
   }
 
@@ -650,11 +660,11 @@ export async function changePassword(
   });
 }
 
-/** Self-service permanent deletion (password + reason required by API). */
+/** Self-service permanent deletion. The server requires password, reason, and confirmPermanent. */
 export async function deleteCandidateAccount(password: string, reason: string) {
   return apiFetchJson<{ message: string }>("/auth/delete-account", {
     method: "POST",
-    body: JSON.stringify({ password, reason }),
+    body: JSON.stringify({ password, reason, confirmPermanent: true }),
   });
 }
 

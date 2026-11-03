@@ -28,6 +28,10 @@ import {
 } from "@/components/gsh-ui-kit";
 import { GshScreenBackground } from "@/components/GshScreenBackground";
 import { changePassword, deleteCandidateAccount } from "@/lib/api-client";
+import {
+  messageForDeleteAccountError,
+  permanentDeleteButtonDisabled,
+} from "@/lib/delete-account";
 import { useAuthStore } from "@/lib/auth-store";
 import { useHapticsPreference } from "@/lib/haptics";
 import { stackScrollContentStyle } from "@/lib/screen-layout";
@@ -59,8 +63,17 @@ function SettingsScreen() {
         { text: t("ok"), onPress: () => router.replace("/login") },
       ]);
     },
-    onError: () => Alert.alert(t("deleteError"), t("retrySupport")),
+    onError: (error: unknown) =>
+      Alert.alert(
+        t("deleteError"),
+        messageForDeleteAccountError(error, t("retrySupport")),
+      ),
   });
+
+  const deleteLocked = permanentDeleteButtonDisabled(
+    deleteConfirmed,
+    deleteMut.isPending,
+  );
 
   const mut = useMutation({
     mutationFn: () => changePassword(currentPassword, newPassword),
@@ -258,11 +271,12 @@ function SettingsScreen() {
               <Pressable
                 style={[
                   styles.deleteAccountBtn,
-                  deleteMut.isPending && styles.deleteAccountBtnDisabled,
+                  deleteLocked && styles.deleteAccountBtnDisabled,
                 ]}
                 onPress={confirmDeleteAccount}
-                disabled={deleteMut.isPending}
+                disabled={deleteLocked}
                 accessibilityRole="button"
+                accessibilityState={{ disabled: deleteLocked }}
                 accessibilityLabel={t("permanentDelete")}
               >
                 <Text style={styles.deleteAccountBtnText}>
