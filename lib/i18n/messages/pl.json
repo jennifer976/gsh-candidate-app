@@ -1,4 +1,4 @@
-﻿{
+{
     "settings":  "Ustawienia",
     "intro":  "Zarządzaj powiadomieniami, hasłem i kontem.",
     "account":  "konto",
@@ -8,7 +8,7 @@
     "deviceSettings":  "Powiadomienia urządzenia",
     "deviceHelp":  "Zmień uprawnienia na tym urządzeniu.",
     "vibration": "Wibracja",
-    "vibrationHelp": "Krótkie stuknięcie przy naciśnięciu. Wyłącz, jeśli jest go za dużo.",
+    "vibrationHelp": "Delikatne stuknięcie przy zapisaniu oferty, wysłaniu aplikacji lub zakończeniu rejestracji.",
     "inbox":  "Powiadomienia",
     "inboxHelp":  "Aktualizacje zgłoszeń i konta.",
     "resources":  "Narzędzia i materiały",
@@ -178,7 +178,7 @@
     "resourcesToolkit":  "Narzędzia kariery",
     "resourcesToolkitHelp":  "Sprawdź CV i przygotuj aplikacje",
     "resourcesSpecialists":  "Katalog specjalistów",
-    "resourcesSpecialistsHelp":  "Niezależna pomoc przy przeprowadzce",
+    "resourcesSpecialistsHelp":  "Niezależni specjaliści od wiz i relokacji. Poproś o pomoc przy przeprowadzce, z ofertą pracy lub bez.",
     "resourcesCompanies":  "Katalog firm",
     "resourcesCompaniesHelp":  "Poznaj pracodawców i ich strony z ofertami pracy",
     "resourcesGuides":  "Poradniki o krajach",

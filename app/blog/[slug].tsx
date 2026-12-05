@@ -125,9 +125,8 @@ const styles = StyleSheet.create({
   gap: { gap: 14 },
   hero: { marginBottom: 12 },
   heroFrame: {
-    borderRadius: 20,
+    borderRadius: 24,
     borderWidth: 2,
-    borderBottomWidth: 5,
     borderColor: colors.navy,
     overflow: "hidden",
     marginBottom: 16,
@@ -139,10 +138,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radii.pill,
-    backgroundColor: colors.cyan,
+    backgroundColor: colors.navy,
     marginBottom: 10,
   },
-  categoryText: { fontSize: 11, fontFamily: fontFamily.bold, color: colors.navy, letterSpacing: 0.3 },
+  categoryText: { fontSize: 11, fontFamily: fontFamily.bold, color: colors.white, letterSpacing: 0.3 },
   title: {
     fontSize: 30,
     lineHeight: 35,

@@ -17,7 +17,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CompanyLogo } from "@/components/CompanyLogo";
-import { GshScreenIntro } from "@/components/gsh-ui-kit";
+import { BackBar, LargeTitle } from "@/components/native/NativeKit";
+import { Stack, useRouter } from "expo-router";
 import { GshScreenBackground } from "@/components/GshScreenBackground";
 import { fetchRelocationPerks, recordRelocationPerkClick } from "@/lib/api-client";
 import { useAuthStore } from "@/lib/auth-store";
@@ -117,6 +118,7 @@ function RelocationPerksScreen() {
   const locale = toIntlLocale(useAppLanguage((s) => s.locale));
 
   const navigation = useNavigation();
+  const router = useRouter();
   const query = useQuery({
     queryKey: [...RELOCATION_PERKS_QUERY_KEY],
     queryFn: () => fetchRelocationPerks("candidate"),
@@ -153,20 +155,18 @@ function RelocationPerksScreen() {
 
   const header = (
     <View style={styles.headWrap}>
-      <GshScreenIntro
-        eyebrow={ac("Move")}
-        title={screenTitle}
-        subtitle={screenSubtitle}
-      />
+      <View style={{ marginHorizontal: -16 }}>
+        <LargeTitle title={screenTitle} sub={screenSubtitle} />
+      </View>
       <Text style={styles.disclosure}>
         {ac(
           "Some links earn Global Sponsor Hub a commission. You buy from the provider under its terms. A link does not always include a discount.",
         )}
       </Text>
       {comingSoon ? (
-        <View style={[cardSurfaceStyle(false), styles.soonCard]}>
+        <View style={styles.soonCard}>
           <View style={styles.soonIconWrap}>
-            <Ionicons name="sparkles" size={28} color={colors.brand} />
+            <Ionicons name="sparkles" size={28} color={colors.navy} />
           </View>
           <Text style={styles.soonTitle}>{ac("Offers unavailable")}</Text>
           <Text style={styles.soonBody}>
@@ -179,10 +179,12 @@ function RelocationPerksScreen() {
 
   return (
     <GshScreenBackground>
+      <Stack.Screen options={{ headerShown: false }} />
+      <BackBar onBack={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))} />
       <SafeAreaView style={styles.safe} edges={["bottom"]}>
         {query.isLoading ? (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color={colors.brand} />
+            <ActivityIndicator size="large" color={colors.navy} />
           </View>
         ) : query.isError ? (
           <View style={styles.center}>
@@ -225,7 +227,7 @@ function RelocationPerksScreen() {
             ListHeaderComponent={header}
             renderItem={({ item }) => <PerkCard item={item} />}
             ListEmptyComponent={
-              <View style={[cardSurfaceStyle(false), styles.emptyCard]}>
+              <View style={styles.emptyCard}>
                 <Text style={styles.empty}>
                   {ac("No offers are available right now. Check back later.")}
                 </Text>
@@ -240,7 +242,7 @@ function RelocationPerksScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  headWrap: stackFlatListHeadWrapStyle,
+  headWrap: { paddingBottom: 12 },
   listPad: { paddingHorizontal: 16, paddingBottom: 32 },
   listPadEmpty: { flexGrow: 1 },
   center: {
@@ -254,14 +256,14 @@ const styles = StyleSheet.create({
     marginTop: 8,
     padding: 20,
     alignItems: "center",
-    backgroundColor: colors.background,
-    borderRadius: radii.lg,
+    backgroundColor: colors.paleBlue,
+    borderRadius: 22,
   },
   soonIconWrap: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -282,8 +284,8 @@ const styles = StyleSheet.create({
   card: {
     padding: 16,
     marginBottom: 12,
-    backgroundColor: colors.background,
-    borderRadius: radii.lg,
+    backgroundColor: colors.white,
+    borderRadius: 22,
   },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   cardHeadText: { flex: 1, minWidth: 0 },
@@ -291,7 +293,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: fontFamily.bold,
     color: colors.textMuted,
-    textTransform: "uppercase",
     letterSpacing: 0.6,
   },
   title: {
@@ -315,9 +316,9 @@ const styles = StyleSheet.create({
   },
   disclosure: {
     marginTop: 10,
-    padding: 10,
-    borderRadius: radii.sm,
-    backgroundColor: colors.surfaceMuted,
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: colors.paleBlue,
     fontSize: 12,
     lineHeight: 17,
     fontFamily: fontFamily.regular,
@@ -343,7 +344,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: colors.brand,
+    backgroundColor: colors.navy,
     borderRadius: 99,
     paddingVertical: 12,
     paddingHorizontal: 16,
@@ -357,7 +358,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.semiBold,
     color: colors.brandDeep,
   },
-  emptyCard: { padding: 24, marginTop: 8, backgroundColor: colors.background },
+  emptyCard: { padding: 24, marginTop: 8, backgroundColor: colors.paleBlue, borderRadius: 22 },
   empty: {
     textAlign: "center",
     fontFamily: fontFamily.regular,
@@ -378,7 +379,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 22,
     borderRadius: 99,
-    backgroundColor: colors.brand,
+    backgroundColor: colors.navy,
   },
   retryText: {
     fontFamily: fontFamily.semiBold,

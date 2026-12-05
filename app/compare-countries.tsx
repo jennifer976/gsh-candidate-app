@@ -1,14 +1,13 @@
 import { useRequestLabels } from "@/lib/i18n/useRequestLabels";
 import { canonicalCountryCode } from "@/lib/countries";
 import { useAccountCopy } from "@/lib/i18n/useAccountCopy";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
+import { BackBar, LargeTitle } from "@/components/native/NativeKit";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GshGradientPrimaryButton } from "@/components/GshGradientPrimaryButton";
 import {
-  GshContentAccentBar,
   GshLinkRow,
-  GshScreenIntro,
   GshSectionTitle,
   GshTopicChip,
 } from "@/components/gsh-ui-kit";
@@ -49,20 +48,21 @@ export default function CompareCountriesScreen() {
 
   return (
     <GshScreenBackground>
+      <Stack.Screen options={{ headerShown: false }} />
+      <BackBar onBack={() => (router.canGoBack() ? router.back() : router.replace("/tools-resources"))} />
       <SafeAreaView style={styles.safe} edges={["bottom"]}>
         <ScrollView
           contentContainerStyle={styles.pad}
           showsVerticalScrollIndicator={false}
         >
-          <GshScreenIntro
-            eyebrow={ac("Countries")}
-            title={ac("Choose where to move")}
-            subtitle={ac(
-              "Compare countries using the things that matter to you. Start with jobs, everyday costs and your family’s needs.",
-            )}
-            style={{ marginBottom: 10 }}
-          />
-          <GshContentAccentBar />
+          <View style={{ marginHorizontal: -16, marginTop: -20 }}>
+            <LargeTitle
+              title={ac("Choose where to move")}
+              sub={ac(
+                "Compare countries using the things that matter to you. Start with jobs, everyday costs and your family’s needs.",
+              )}
+            />
+          </View>
 
           <GshSectionTitle title={ac("What to compare")} topSpacing="sm" />
           {DIMENSIONS.map((d) => (

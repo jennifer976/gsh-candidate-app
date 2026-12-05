@@ -1,4 +1,4 @@
-﻿{
+{
     "settings":  "Einstellungen",
     "intro":  "Verwalte Benachrichtigungen, Passwort und Konto.",
     "account":  "konto",
@@ -7,7 +7,7 @@
     "preferencesHelp":  "Wähle aus, welche Neuigkeiten du erhältst.",
     "deviceSettings":  "Gerätebenachrichtigungen",
     "vibration": "Vibration",
-  "vibrationHelp": "Ein kurzes Antippen bei Tastendrücken. Schalten Sie es aus, wenn es zu viel ist.",
+  "vibrationHelp": "Ein sanftes Antippen, wenn Sie eine Stelle speichern, eine Bewerbung senden oder die Anmeldung abschließen.",
   "deviceHelp":  "Ändere die Berechtigungen auf diesem Gerät.",
     "inbox":  "Benachrichtigungen",
     "inboxHelp":  "Neuigkeiten zu Bewerbungen und Konto.",
@@ -178,7 +178,7 @@
     "resourcesToolkit":  "Karriere-Tools",
     "resourcesToolkitHelp":  "Prüfe deinen Lebenslauf und bereite Bewerbungen vor",
     "resourcesSpecialists":  "Spezialistenverzeichnis",
-    "resourcesSpecialistsHelp":  "Unabhängige Hilfe für deinen Umzug",
+    "resourcesSpecialistsHelp":  "Unabhängige Visa- und Umzugsspezialisten. Bitten Sie um Hilfe für Ihren Umzug, mit oder ohne Stellenangebot.",
     "resourcesCompanies":  "Firmenverzeichnis",
     "resourcesCompaniesHelp":  "Entdecke Arbeitgeber und ihre Karriereseiten",
     "resourcesGuides":  "Länderratgeber",

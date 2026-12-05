@@ -90,10 +90,10 @@ export default function LoginScreen() {
             accessibilityRole="button"
           >
             <Text style={styles.browseText}>{acc("Browse jobs without an account")}</Text>
-            <Ionicons name="arrow-forward" size={15} color={colors.cyan} />
+            <Ionicons name="arrow-forward" size={15} color={colors.navy} />
           </Pressable>
           <AppLanguageSetting />
-          <LegalConsentFooterRow onDark />
+          <LegalConsentFooterRow />
         </View>
       }
     >
@@ -132,7 +132,7 @@ export default function LoginScreen() {
             <Ionicons
               name={passwordVisible ? "eye-off-outline" : "eye-outline"}
               size={21}
-              color="rgba(255,255,255,0.7)"
+              color={colors.text2}
             />
           </Pressable>
         }
@@ -145,7 +145,7 @@ export default function LoginScreen() {
         <Text style={styles.forgotText}>{ac("Forgot password?")}</Text>
       </Pressable>
       {feedback ? <AuthFeedback>{ac(feedback)}</AuthFeedback> : null}
-      <DepthButton title={ac("Sign in")} onPress={onSubmit} loading={loading} variant="cyanOnNavy" />
+      <DepthButton title={ac("Sign in")} onPress={onSubmit} loading={loading} variant="navy" />
     </AuthScaffold>
   );
 }
@@ -153,7 +153,13 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   eye: { minWidth: 48, minHeight: 48, alignItems: "center", justifyContent: "center" },
   forgot: { minHeight: 44, alignSelf: "flex-end", justifyContent: "center", marginTop: -6, marginBottom: 8 },
-  forgotText: { fontFamily: fontFamily.semiBold, fontSize: 13, color: colors.cyan },
+  forgotText: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 13.5,
+    color: colors.navy,
+    textDecorationLine: "underline",
+    textDecorationColor: colors.cyan,
+  },
   footer: { marginTop: 22, gap: 4 },
   browse: {
     minHeight: 48,
@@ -162,5 +168,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  browseText: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.cyan },
+  browseText: { fontFamily: fontFamily.semiBold, fontSize: 14, color: colors.navy },
 });

@@ -2,7 +2,7 @@ import { useToolCopy } from "@/lib/i18n/useToolCopy";
 import {useAppLanguage, toIntlLocale} from "@/lib/i18n";
 import { parseBudgetCost } from "@/lib/relocationBudget";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   FlatList,
@@ -16,7 +16,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GshGradientPrimaryButton } from "@/components/GshGradientPrimaryButton";
-import { GshContentAccentBar, GshLinkRow, GshScreenIntro } from "@/components/gsh-ui-kit";
+import { GshLinkRow } from "@/components/gsh-ui-kit";
+import { BackBar, LargeTitle } from "@/components/native/NativeKit";
 import { GshScreenBackground } from "@/components/GshScreenBackground";
 import {
   convertAmount,
@@ -75,15 +76,16 @@ export default function CurrencyConverterScreen() {
 
   return (
     <GshScreenBackground>
+      <Stack.Screen options={{ headerShown: false }} />
+      <BackBar onBack={() => (router.canGoBack() ? router.back() : router.replace("/tools-resources"))} />
       <SafeAreaView style={styles.safe} edges={["bottom"]}>
         <ScrollView contentContainerStyle={styles.pad} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <GshScreenIntro
-            eyebrow={ac("Career toolkit")}
-            title={ac("Currency converter")}
-            subtitle={ac("This is a currency conversion. It does not estimate tax, take-home pay or living costs.")}
-            style={{ marginBottom: 10 }}
-          />
-          <GshContentAccentBar />
+          <View style={{ marginHorizontal: -16, marginTop: -20 }}>
+            <LargeTitle
+              title={ac("Currency converter")}
+              sub={ac("This is a currency conversion. It does not estimate tax, take-home pay or living costs.")}
+            />
+          </View>
 
           <View style={[styles.card, cardSurfaceStyle(true)]}>
             <Text style={styles.label}>{ac("Amount")}</Text>

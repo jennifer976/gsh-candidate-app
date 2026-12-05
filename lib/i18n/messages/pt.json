@@ -1,4 +1,4 @@
-﻿{
+{
     "settings":  "Definições",
     "intro":  "Gira as notificações, a palavra-passe e a conta.",
     "account":  "conta",
@@ -8,7 +8,7 @@
     "deviceSettings":  "Notificações do dispositivo",
     "deviceHelp":  "Altere as permissões deste dispositivo.",
     "vibration": "Vibração",
-    "vibrationHelp": "Um toque curto ao premir um botão. Desligue se for demasiado.",
+    "vibrationHelp": "Um toque suave ao guardar uma vaga, enviar uma candidatura ou terminar o registo.",
     "inbox":  "Notificações",
     "inboxHelp":  "Novidades sobre candidaturas e conta.",
     "resources":  "Ferramentas e recursos",
@@ -178,7 +178,7 @@
     "resourcesToolkit":  "Ferramentas de carreira",
     "resourcesToolkitHelp":  "Reveja o CV e prepare candidaturas",
     "resourcesSpecialists":  "Diretório de especialistas",
-    "resourcesSpecialistsHelp":  "Ajuda independente para a sua mudança",
+    "resourcesSpecialistsHelp":  "Especialistas independentes em vistos e relocalização. Peça ajuda com a sua mudança, com ou sem oferta de emprego.",
     "resourcesCompanies":  "Diretório de empresas",
     "resourcesCompaniesHelp":  "Conheça empregadores e as suas páginas de recrutamento",
     "resourcesGuides":  "Guias por país",

@@ -1,12 +1,10 @@
 import { StatusBar } from "expo-status-bar";
-import { useSegments } from "expo-router";
 import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
 import * as NavigationBar from "expo-navigation-bar";
 import { colors } from "@/lib/theme";
 
-/** Top-level routes whose top edge is white or cyan; every other screen sits under the navy header. */
-const LIGHT_TOP_ROUTES = new Set(["(tabs)", "verify", "tools", "ui-preview"]);
+/** Every screen now has a white top edge (native white header), so the status bar icons are always dark. */
 
 async function applyAndroidChrome() {
   if (Platform.OS !== "android") return;
@@ -29,9 +27,6 @@ async function applyAndroidChrome() {
  * Re-apply on resume — some OEMs reset overlay mode after splash.
  */
 export function AndroidSystemUiBootstrap() {
-  const segments = useSegments();
-  const top = segments[0];
-  const lightTop = top === undefined || LIGHT_TOP_ROUTES.has(top);
 
   useEffect(() => {
     void applyAndroidChrome();
@@ -41,5 +36,5 @@ export function AndroidSystemUiBootstrap() {
     return () => sub.remove();
   }, []);
 
-  return <StatusBar style={lightTop ? "dark" : "light"} hidden={false} />;
+  return <StatusBar style="dark" hidden={false} />;
 }

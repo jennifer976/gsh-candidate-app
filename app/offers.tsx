@@ -15,7 +15,8 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { GshScreenIntro } from "@/components/gsh-ui-kit";
+import { BackBar, LargeTitle } from "@/components/native/NativeKit";
+import { Stack, useRouter } from "expo-router";
 import { GshScreenBackground } from "@/components/GshScreenBackground";
 import { fetchCandidateOffers, trackReferralCodeCopy } from "@/lib/api-client";
 import { stackFlatListHeadWrapStyle } from "@/lib/screen-layout";
@@ -24,6 +25,7 @@ import type { CandidateOfferItem } from "@/types/models";
 
 function OffersScreen() {
   const ac = useAccountCopy();
+  const router = useRouter();
   const locale = toIntlLocale(useAppLanguage((s) => s.locale));
 
   const query = useQuery({
@@ -45,16 +47,16 @@ function OffersScreen() {
 
   const header = (
     <View style={styles.headWrap}>
-      <GshScreenIntro
-        eyebrow={ac("Perks")}
-        title={ac("Offers and codes")}
-        subtitle={ac("Partner offers and discount codes for candidates.")}
-      />
+      <View style={{ marginHorizontal: -16 }}>
+        <LargeTitle title={ac("Offers and codes")} sub={ac("Offers and discount codes for job seekers.")} />
+      </View>
     </View>
   );
 
   return (
     <GshScreenBackground>
+      <Stack.Screen options={{ headerShown: false }} />
+      <BackBar onBack={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))} />
       <SafeAreaView style={styles.safe} edges={["bottom"]}>
         <FlatList
           data={rows}
@@ -73,9 +75,9 @@ function OffersScreen() {
           renderItem={({ item }) => (
             <View style={[cardSurfaceStyle(false), styles.card]}>
               <Text style={styles.title}>{item.title}</Text>
-              <Text style={styles.biz}>
-                {item.partner?.businessName || item.businessName || "Partner"}
-              </Text>
+              {item.partner?.businessName || item.businessName ? (
+                <Text style={styles.biz}>{item.partner?.businessName || item.businessName}</Text>
+              ) : null}
               <Text style={styles.body}>{item.description}</Text>
               <View style={styles.codeRow}>
                 <Text style={styles.code}>{item.referral_code}</Text>
@@ -99,11 +101,11 @@ function OffersScreen() {
             query.isLoading ? (
               <ActivityIndicator
                 style={{ marginVertical: 48 }}
-                color={colors.brand}
+                color={colors.navy}
                 accessibilityLabel={ac("Loading offers")}
               />
             ) : query.isError ? (
-              <View style={[styles.emptyCard, cardSurfaceStyle(false)]}>
+              <View style={styles.emptyCard}>
                 <Ionicons
                   name="cloud-offline-outline"
                   size={40}
@@ -123,7 +125,7 @@ function OffersScreen() {
                 </Pressable>
               </View>
             ) : (
-              <View style={[styles.emptyCard, cardSurfaceStyle(false)]}>
+              <View style={styles.emptyCard}>
                 <Text style={styles.empty}>
                   {ac("No offers are available right now. Check back later.")}
                 </Text>
@@ -138,21 +140,21 @@ function OffersScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  headWrap: stackFlatListHeadWrapStyle,
+  headWrap: { paddingBottom: 12 },
   listPad: { paddingHorizontal: 16, paddingBottom: 32 },
   listPadEmpty: { flexGrow: 1 },
   card: {
     padding: 16,
     marginBottom: 12,
     backgroundColor: colors.background,
-    borderRadius: radii.lg,
+    borderRadius: 22,
   },
   title: { fontSize: 17, fontFamily: fontFamily.heading, color: colors.navy },
   biz: {
     marginTop: 6,
     fontSize: 14,
     fontFamily: fontFamily.semiBold,
-    color: colors.brand,
+    color: colors.navy,
   },
   body: {
     marginTop: 10,
@@ -167,8 +169,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: radii.sm,
+    backgroundColor: colors.paleBlue,
+    borderRadius: 12,
     padding: 12,
     borderWidth: 1,
     borderColor: colors.border,
@@ -181,7 +183,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   copyBtn: {
-    backgroundColor: colors.brand,
+    backgroundColor: colors.navy,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 99,
@@ -198,7 +200,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginHorizontal: 16,
     marginTop: 8,
-    backgroundColor: colors.background,
+    backgroundColor: colors.paleBlue,
+    borderRadius: 22,
   },
   empty: {
     textAlign: "center",
@@ -213,7 +216,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 22,
     borderRadius: 99,
-    backgroundColor: colors.brand,
+    backgroundColor: colors.navy,
   },
   retryBtnText: {
     fontFamily: fontFamily.semiBold,

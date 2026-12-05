@@ -1,86 +1,80 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppLanguageSetting } from "@/components/AppLanguageSetting";
 import { GshScreenShell } from "@/components/GshScreenShell";
+import { DepthButton } from "@/components/gsh-brand";
 import {
-  DecorRing,
-  DepthButton,
-  Eyebrow,
-  PosterTitle,
-  posterParts,
-  SectionHeading,
-} from "@/components/gsh-brand";
+  GroupCard,
+  GroupLabel,
+  LargeTitle,
+  NativeEmpty,
+  NativeRow,
+} from "@/components/native/NativeKit";
 import { tabBarBottomPadding } from "@/lib/android-insets";
-import { useAccountCopy } from "@/lib/i18n/useAccountCopy";
 import { useSignInPrompt } from "@/lib/useSignInPrompt";
 import { colors, fontFamily } from "@/lib/theme";
 
-/** Profile tab for signed-out visitors: sign in or register, plus language. */
+/** Profile tab for signed-out visitors: sign in or register, perks and tools, language. */
 export function GuestProfileHub() {
-  const ac = useAccountCopy();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { openSignIn, openRegister } = useSignInPrompt();
 
   return (
-    <GshScreenShell constrainTabletWidth>
+    <GshScreenShell constrainTabletWidth style={{ backgroundColor: colors.white }}>
       <ScrollView
-        contentContainerStyle={{ paddingBottom: tabBarBottomPadding(insets.bottom) + 24 }}
+        contentContainerStyle={{
+          paddingTop: insets.top + 8,
+          paddingBottom: tabBarBottomPadding(insets.bottom),
+        }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.hero, { paddingTop: Math.max(insets.top, 12) + 14 }]}>
-          <DecorRing size={260} thickness={36} color="rgba(255,255,255,0.3)" style={{ top: -110, right: -100 }} />
-          <Eyebrow color={colors.navy}>{ac("Your account")}</Eyebrow>
-          <PosterTitle {...posterParts(ac("Create your|profile."))} size={38} style={styles.title} />
-          <Text style={styles.body}>
-            {ac("Create a free account to save jobs, apply and hear from employers.")}
-          </Text>
-          <DepthButton
-            title={ac("Create a free account")}
-            onPress={() => openRegister("/(tabs)/profile")}
-            variant="navy"
-            style={styles.primary}
-          />
-          <DepthButton
-            title={ac("Sign in")}
-            onPress={() => openSignIn("/(tabs)/profile")}
-            variant="white"
-            bordered
-            icon={null}
-            size="md"
-            style={styles.secondary}
-          />
-          <View style={styles.trustRow}>
-            <Ionicons name="lock-closed" size={13} color={colors.navy} />
-            <Text style={styles.trustText}>{ac("Free for candidates. Private by default.")}</Text>
-          </View>
-        </View>
+        <LargeTitle title="Profile" />
 
-        <View style={styles.section}>
-          <SectionHeading title={ac("Useful before you sign in")} style={styles.heading} />
-          {[
-            { label: ac("Relocation perks"), hint: ac("Offers that help with the move"), href: "/relocation-perks" },
-            { label: ac("Career toolkit"), hint: ac("CV check, country guides, calculators"), href: "/tools-resources" },
-          ].map((item) => (
+        <View style={styles.pad}>
+          <NativeEmpty
+            icon="user"
+            title="Create your profile"
+            body="Create a free account to save jobs, apply and hear from employers."
+          >
+            <DepthButton
+              title="Create a free account"
+              onPress={() => openRegister("/(tabs)/profile")}
+              variant="navy"
+              size="md"
+            />
             <Pressable
-              key={item.href}
-              onPress={() => router.push(item.href as never)}
-              style={styles.linkRow}
+              onPress={() => openSignIn("/(tabs)/profile")}
+              style={styles.signInHit}
               accessibilityRole="button"
+              accessibilityLabel="Sign in"
             >
-              <View style={{ flex: 1 }}>
-                <Text style={styles.linkTitle}>{item.label}</Text>
-                <Text style={styles.linkHint}>{item.hint}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.navy} />
+              <Text style={styles.signInText}>Sign in</Text>
             </Pressable>
-          ))}
+            <Text style={styles.trust}>Free for job seekers. Private by default.</Text>
+          </NativeEmpty>
         </View>
 
-        <View style={styles.section}>
-          <SectionHeading title={ac("Language")} style={styles.heading} />
+        <GroupLabel>Useful now</GroupLabel>
+        <GroupCard>
+          <NativeRow
+            icon="gift"
+            label="Relocation perks"
+            sub="Offers that help with the move"
+            onPress={() => router.push("/relocation-perks")}
+          />
+          <NativeRow
+            icon="sparkles"
+            label="Career toolkit"
+            sub="CV check, country guides, calculators"
+            onPress={() => router.push("/tools-resources")}
+            last
+          />
+        </GroupCard>
+
+        <GroupLabel>Language</GroupLabel>
+        <View style={styles.langCard}>
           <AppLanguageSetting />
         </View>
       </ScrollView>
@@ -89,37 +83,27 @@ export function GuestProfileHub() {
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    backgroundColor: colors.cyan,
-    paddingHorizontal: 20,
-    paddingBottom: 22,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: "hidden",
-  },
-  title: { marginTop: 8 },
-  body: {
-    marginTop: 14,
-    fontFamily: fontFamily.medium,
+  pad: { paddingHorizontal: 16, marginTop: 8 },
+  signInHit: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  signInText: {
+    fontFamily: fontFamily.semiBold,
     fontSize: 15,
-    lineHeight: 22,
-    color: "rgba(13,25,78,0.8)",
+    color: colors.navy,
+    textDecorationLine: "underline",
   },
-  primary: { marginTop: 20 },
-  secondary: { marginTop: 12 },
-  trustRow: { marginTop: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
-  trustText: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.navy },
-  section: { paddingHorizontal: 20, marginTop: 28 },
-  heading: { marginBottom: 12 },
-  linkRow: {
-    minHeight: 64,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+  trust: {
+    marginTop: 4,
+    fontFamily: fontFamily.medium,
+    fontSize: 13,
+    color: colors.text2,
+    textAlign: "center",
   },
-  linkTitle: { fontFamily: fontFamily.bold, fontSize: 16, color: colors.navy },
-  linkHint: { marginTop: 2, fontFamily: fontFamily.regular, fontSize: 13, color: colors.textSecondary },
+  langCard: {
+    marginHorizontal: 16,
+    padding: 14,
+    borderRadius: 20,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
 });

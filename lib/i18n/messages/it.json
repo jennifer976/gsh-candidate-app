@@ -1,4 +1,4 @@
-﻿{
+{
     "settings":  "Impostazioni",
     "intro":  "Gestisci notifiche, password e account.",
     "account":  "account",
@@ -8,7 +8,7 @@
     "deviceSettings":  "Notifiche del dispositivo",
     "deviceHelp":  "Modifica i permessi su questo dispositivo.",
     "vibration": "Vibrazione",
-    "vibrationHelp": "Un breve tocco quando premi un pulsante. Disattivala se è troppo.",
+    "vibrationHelp": "Un tocco leggero quando salvi un lavoro, invii una candidatura o termini la registrazione.",
     "inbox":  "Notifiche",
     "inboxHelp":  "Aggiornamenti su candidature e account.",
     "resources":  "Strumenti e risorse",
@@ -178,7 +178,7 @@
     "resourcesToolkit":  "Strumenti per la carriera",
     "resourcesToolkitHelp":  "Controlla il CV e prepara le candidature",
     "resourcesSpecialists":  "Elenco degli specialisti",
-    "resourcesSpecialistsHelp":  "Aiuto indipendente per il tuo trasferimento",
+    "resourcesSpecialistsHelp":  "Specialisti indipendenti di visti e trasferimento. Chiedi aiuto per il tuo trasferimento, con o senza un'offerta di lavoro.",
     "resourcesCompanies":  "Elenco delle aziende",
     "resourcesCompaniesHelp":  "Scopri i datori di lavoro e le loro pagine di selezione",
     "resourcesGuides":  "Guide per paese",

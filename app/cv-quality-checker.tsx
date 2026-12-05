@@ -2,10 +2,11 @@ import { GshPressable } from "@/components/GshPressable";
 import { saveLastCvCheck } from "@/lib/cv-check-history";
 import { analyzeCvQuality, type CvQualitySeverity } from "@/lib/cv-quality";
 import { useAccountCopy } from "@/lib/i18n/useAccountCopy";
-import { colors, fontFamily, navHeader, radii } from "@/lib/theme";
+import { colors, fontFamily, radii } from "@/lib/theme";
 import { Ionicons } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
+import { BackBar, LargeTitle } from "@/components/native/NativeKit";
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -22,13 +23,14 @@ const SEVERITY: Record<
   CvQualitySeverity,
   { icon: "checkmark-circle" | "alert-circle" | "remove-circle"; color: string }
 > = {
-  pass: { icon: "checkmark-circle", color: "#15803d" },
-  warn: { icon: "remove-circle", color: "#a16207" },
+  pass: { icon: "checkmark-circle", color: "#0d194e" },
+  warn: { icon: "remove-circle", color: "#0d194e" },
   fail: { icon: "alert-circle", color: colors.error },
 };
 
 export default function CvQualityCheckerScreen() {
   const ac = useAccountCopy();
+  const router = useRouter();
   const [rawText, setRawText] = useState("");
   const [busy, setBusy] = useState(false);
   const [analyzed, setAnalyzed] = useState(false);
@@ -68,21 +70,19 @@ export default function CvQualityCheckerScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["bottom"]}>
-      <Stack.Screen options={{ title: ac("CV quality check"), ...navHeader }} />
+      <Stack.Screen options={{ title: ac("CV quality check"), headerShown: false }} />
+      <BackBar onBack={() => (router.canGoBack() ? router.back() : router.replace("/tools-resources"))} />
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.hero}>
-          <View style={styles.heroIcon}>
-            <Ionicons name="document-text-outline" size={24} color={colors.navy} />
-          </View>
-          <Text style={styles.title}>{ac("Make your CV easier to review")}</Text>
-          <Text style={styles.lead}>
-            {ac(
+        <View style={{ marginHorizontal: -16, marginTop: -16 }}>
+          <LargeTitle
+            title={ac("Make your CV easier to review")}
+            sub={ac(
               "Run private, on-device checks for structure, contact details, dates, and measurable achievements.",
             )}
-          </Text>
+          />
         </View>
 
         <View style={styles.card}>
@@ -184,7 +184,7 @@ export default function CvQualityCheckerScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.pale },
+  safe: { flex: 1, backgroundColor: colors.white },
   content: { padding: 16, paddingBottom: 48, gap: 14 },
   hero: {
     padding: 20,
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.cyan,
+    backgroundColor: "rgba(255,255,255,0.08)",
   },
   title: {
     fontFamily: fontFamily.headingStrong,
@@ -307,7 +307,6 @@ const styles = StyleSheet.create({
   scoreLabel: {
     fontFamily: fontFamily.bold,
     fontSize: 11,
-    textTransform: "uppercase",
     letterSpacing: 0.7,
     color: colors.textMuted,
   },

@@ -568,12 +568,18 @@ export interface ExternalJobListingPublic {
   mobilityTags?: string[];
   sponsorshipAvailable?: boolean;
   relocationAvailable?: boolean;
+  minSalary?: number;
+  maxSalary?: number;
+  salaryCurrency?: string;
+  salaryPeriod?: string;
   sourceType?: string;
   sourceRelationship?: "curated_external" | "employer_connected" | "employer_posted";
   employerPermissionStatus?: "none" | "requested" | "approved" | "revoked";
   agencyName?: string;
   agencyWebsite?: string;
   expiresAt?: string;
+  /** True when the role stays open until it is filled. */
+  openUntilFilled?: boolean;
   isFeatured?: boolean;
   createdAt?: string;
   updatedAt?: string;

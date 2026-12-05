@@ -128,13 +128,23 @@ export async function loginRequest(email: string, password: string) {
   );
 }
 
-export async function registerCandidate(email: string, password: string) {
+export async function registerCandidate(
+  email: string,
+  password: string,
+  /** Same as the website: true when "Don't send me marketing emails" is ticked, false when not. */
+  marketingEmailsOptOut: boolean,
+) {
   const mobileKey = getMobileRegistrationKey();
   return apiFetchJson<{ message: string; userId: string; email: string }>(
     "/auth/register",
     {
       method: "POST",
-      body: JSON.stringify({ email, password, userType: "candidate" }),
+      body: JSON.stringify({
+        email,
+        password,
+        userType: "candidate",
+        marketingEmailsOptOut,
+      }),
       headers: mobileKey ? { "X-GSH-Mobile-Key": mobileKey } : undefined,
     },
     { auth: false },
@@ -1064,4 +1074,40 @@ export async function deleteCandidateExtractionDraft(
     `/candidate-extraction/drafts/${encodeURIComponent(draftId)}`,
     { method: "DELETE" },
   );
+}
+
+
+/** Server snooze for the finish-profile card ("Remind me later", 7 days). Best effort. */
+export async function snoozeOnboardingPrompt(): Promise<void> {
+  try {
+    await apiFetchJson<unknown>("/candidate/onboarding/prompt-snooze", {
+      method: "POST",
+      body: JSON.stringify({}),
+    });
+  } catch {
+    // The app also keeps its own 7-day snooze, so a failed call changes nothing visible.
+  }
+}
+
+/* ---- Native sign-up questions (the same endpoints the website uses) ---- */
+
+export async function fetchCandidateCategories(): Promise<unknown> {
+  return apiFetchJson<unknown>("/candidate/categories", undefined, { auth: false });
+}
+
+export async function fetchOnboardingState(): Promise<import("@/lib/onboardingNative").OnboardingState> {
+  return apiFetchJson("/candidate/onboarding/state");
+}
+
+export async function putOnboardingAnswer(body: {
+  card: string;
+  value: unknown;
+}): Promise<import("@/lib/onboardingNative").OnboardingState> {
+  return apiFetchJson("/candidate/onboarding/answer", { method: "PUT", body: JSON.stringify(body) });
+}
+
+export async function postOnboardingChoice(
+  choice: "now" | "later",
+): Promise<import("@/lib/onboardingNative").OnboardingState> {
+  return apiFetchJson("/candidate/onboarding/choice", { method: "POST", body: JSON.stringify({ choice }) });
 }

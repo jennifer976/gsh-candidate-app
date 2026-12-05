@@ -59,7 +59,7 @@ export default function PartnersScreen() {
       <PosterTitle {...posterParts(ac("Help with|the move."))} size={34} />
       <Text style={styles.intro}>
         {ac(
-          "Independent visa, housing and relocation help. Listing is free for them. You request — they pay only if they accept. We do not run the move.",
+          "Independent visa and relocation specialists. Ask for help with your move, with or without a job offer.",
         )}
       </Text>
       <DepthSurface depth={4} radius={18} borderWidth={2} borderColor={colors.navy} innerStyle={styles.search}>
@@ -159,9 +159,7 @@ export default function PartnersScreen() {
                 {item._id ? (
                   <View style={styles.ctaRow}>
                     <Text style={styles.ctaText}>{ac("View profile")}</Text>
-                    <View style={styles.ctaArrow}>
-                      <Ionicons name="arrow-forward" size={14} color={colors.navy} />
-                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={colors.muted} />
                   </View>
                 ) : null}
               </View>
@@ -235,10 +233,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: radii.pill,
-    backgroundColor: colors.cyan,
+    backgroundColor: colors.navy,
     fontSize: 11,
     fontFamily: fontFamily.bold,
-    color: colors.navy,
+    color: colors.white,
   },
   desc: {
     marginTop: 12,
@@ -261,12 +259,4 @@ const styles = StyleSheet.create({
   websiteText: { fontSize: 13, fontFamily: fontFamily.semiBold, color: colors.navy },
   ctaRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   ctaText: { fontSize: 14, fontFamily: fontFamily.bold, color: colors.navy },
-  ctaArrow: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.cyan,
-    alignItems: "center",
-    justifyContent: "center",
-  },
 });

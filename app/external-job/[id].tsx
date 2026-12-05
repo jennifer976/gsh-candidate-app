@@ -2,7 +2,7 @@ import { useAppCopy } from "@/lib/i18n";
 import { jobChipLabel } from "@/lib/job-presentation";
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import {
   ActivityIndicator,
   Alert,
@@ -12,16 +12,21 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { GshGradientPrimaryButton } from "@/components/GshGradientPrimaryButton";
-import { GshSectionTitle } from "@/components/gsh-ui-kit";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { CompanyLogo } from "@/components/CompanyLogo";
+import { RoundButton } from "@/components/native/NativeKit";
+import { resolveBrandImageUrl } from "@/lib/brand-logo";
+import { ordinalShortDate, postedAgo } from "@/lib/jobCardLines";
 import { GshScreenBackground } from "@/components/GshScreenBackground";
 import { curatedListingPrimaryBadge, normalizeAgencyWebsite } from "@/lib/curated-listing-labels";
 import { getExternalListingLocationLabel, stripHtmlToPlainText } from "@/lib/job-display";
 import { fetchPublicExternalJobById, recordExternalApplyClick } from "@/lib/api-client";
 import { openExternalUrlInApp } from "@/lib/openMarketingBrowser";
+import { JobSeekerBenefitsSheet } from "@/components/JobSeekerBenefitsSheet";
+import { useSignInPrompt } from "@/lib/useSignInPrompt";
+import { useState } from "react";
 import { STACK_HEADER_BODY_GAP } from "@/lib/screen-layout";
-import { cardCuratedSurfaceStyle, colors, fontFamily, radii } from "@/lib/theme";
+import { colors, fontFamily } from "@/lib/theme";
 import type { ExternalJobListingPublic } from "@/types/models";
 
 export default function ExternalJobDetailScreen() {
@@ -29,6 +34,9 @@ export default function ExternalJobDetailScreen() {
   const router = useRouter();
   const { t, locale } = useAppCopy();
   const listingId = String(id || "");
+  const { signedIn, openRegister } = useSignInPrompt();
+  const [benefitsOpen, setBenefitsOpen] = useState(false);
+  const insets = useSafeAreaInsets();
 
   const query = useQuery({
     queryKey: ["external-job", listingId],
@@ -44,6 +52,8 @@ export default function ExternalJobDetailScreen() {
         throw new Error("No valid apply URL for this listing.");
       }
       openExternalUrlInApp(url);
+      // Signed-out job seekers see what a free account gives them when they come back.
+      if (!signedIn) setBenefitsOpen(true);
     },
     onError: (e: unknown) =>
       Alert.alert(
@@ -117,94 +127,167 @@ export default function ExternalJobDetailScreen() {
     : location === "Remote / hybrid — see listing" ? t("jobRemoteHint") : location;
   const agencySiteUrl = normalizeAgencyWebsite(listing.agencyWebsite);
 
+  const tag = noSponsorship
+    ? null
+    : listing.sponsorshipAvailable
+      ? t("jobSponsorship")
+      : listing.relocationAvailable
+        ? t("jobRelocation")
+        : null;
+  const postedLine = postedAgo(listing.externalPostedAt ?? listing.createdAt);
+  const posted = postedLine?.label ?? null;
+  const closes = listing.openUntilFilled ? null : ordinalShortDate(listing.expiresAt);
+  const closesTile: { icon: keyof typeof Ionicons.glyphMap; big: string; small: string } | null =
+    listing.openUntilFilled === true
+      ? { icon: "time-outline", big: "Open", small: "until filled" }
+      : closes
+        ? { icon: "time-outline", big: "Closes", small: closes }
+        : null;
+  const [town, ...rest] = locationLabel.split(",").map((x) => x.trim());
+  const facts: { icon: keyof typeof Ionicons.glyphMap; big: string; small: string }[] = [
+    { icon: "location-outline", big: town || locationLabel, small: rest.join(", ") || " " },
+    ...(closesTile ? [closesTile] : []),
+    {
+      icon: "cube-outline",
+      big: "Relocation",
+      small: listing.relocationAvailable ? "support offered" : "not stated in the advert",
+    },
+    {
+      icon: "document-text-outline",
+      big: "Visa",
+      small: noSponsorship
+        ? "no sponsorship"
+        : listing.sponsorshipAvailable
+          ? "sponsorship offered"
+          : "not stated in the advert",
+    },
+  ];
+
   return (
-    <GshScreenBackground>
-      <SafeAreaView style={styles.safe} edges={["bottom"]}>
-        <ScrollView contentContainerStyle={styles.pad} showsVerticalScrollIndicator={false}>
-          <View style={[styles.heroShell, cardCuratedSurfaceStyle(true)]}>
-            <View style={styles.heroInner}>
-              <View style={styles.badgeRow}>
-                <View style={[styles.badge, primaryBadge === "Agency" && styles.badgeAgency]}>
-                  <Text style={[styles.badgeText, primaryBadge === "Agency" && styles.badgeTextAgency]}>
-                    {primaryBadge === "Agency" ? t("jobsAgency") : connected ? t("jobsConnectedBadge") : t("jobsExternalBadge")}
-                  </Text>
-                </View>
-                {listing.isFeatured ? (
-                  <View style={[styles.badge, styles.badgeFeatured]}>
-                    <Text style={styles.badgeTextFeatured}>{t("jobsFeatured")}</Text>
-                  </View>
-                ) : null}
-              </View>
-              <Text style={styles.title}>{listing.title}</Text>
-              <Text style={styles.company}>{listing.companyName}</Text>
-              <Text style={styles.meta}>{locationLabel}</Text>
-              {support ? <Text style={styles.tags}>{support}</Text> : null}
-            </View>
-          </View>
-
-          {listing.summary ? (
-            <>
-              <GshSectionTitle title={t("detailOverview")} topSpacing="sm" />
-              <Text style={styles.body}>{stripHtmlToPlainText(listing.summary)}</Text>
-            </>
-          ) : null}
-
-          {tags.length > 0 ? (
-            <>
-              <GshSectionTitle title={t("detailSupport")} />
-              <Text style={styles.body}>{tags.map(tag => jobChipLabel(tag, locale)).join(" · ")}</Text>
-            </>
-          ) : null}
-
-          {listing.agencyName ? (
-            <Text style={styles.agencyLine}>{t("jobsVia", { name: listing.agencyName })}</Text>
-          ) : null}
-
-          {agencySiteUrl ? (
-            <Pressable
-              style={styles.agencyContactBtn}
-              onPress={() => {
-                try {
-                  openExternalUrlInApp(agencySiteUrl);
-                } catch {
-                  /* invalid agency URL */
-                }
-              }}
-              accessibilityRole="link"
-              accessibilityLabel={t("externalAgencySite")}
-            >
-              <Ionicons name="business-outline" size={18} color={colors.brand} />
-              <Text style={styles.agencyContactText}>{t("externalAgencySite")}</Text>
-              <Ionicons name="open-outline" size={16} color={colors.placeholder} />
-            </Pressable>
-          ) : null}
-
-          <Text style={styles.disclaimer}>
-            {t("externalSharing")}
-          </Text>
-
-          <View style={styles.actions}>
-            <Pressable style={styles.outlineBtn} onPress={() => router.push("/(tabs)/jobs")} accessibilityRole="button">
-              <Text style={styles.outlineBtnText}>{t("externalBack")}</Text>
-            </Pressable>
-          </View>
-        </ScrollView>
-        <View style={styles.persistentBar}>
-          <View style={styles.persistentCopy}>
-            <Text style={styles.persistentTitle}>{t("externalApplication")}</Text>
-            <Text style={[styles.persistentStatus, applyMut.isError && styles.persistentError]}>
-              {applyMut.isError ? t("externalOpenHelp") : connected ? t("jobsApplyEmployer") : t("jobsApplySource")}
-            </Text>
-          </View>
-          <GshGradientPrimaryButton
-            title={applyMut.isError ? t("retry") : t("detailApply")}
-            onPress={() => applyMut.mutate()}
-            loading={applyMut.isPending}
-            containerStyle={styles.persistentButton}
-          />
+    <View style={[styles.safe, { backgroundColor: colors.white }]}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <ScrollView
+        contentContainerStyle={[styles.pad, { paddingTop: insets.top + 8 }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.topBar}>
+          <RoundButton icon="arrow-left" label={t("detailBack")} onPress={() => router.back()} />
         </View>
-      </SafeAreaView>
-    </GshScreenBackground>
+        <View style={styles.companyRow}>
+          <View style={styles.logoWell}>
+            <CompanyLogo
+              logoUrl={resolveBrandImageUrl(listing.companyLogo)}
+              companyName={listing.companyName}
+              size={50}
+              radius={8}
+            />
+          </View>
+          <View style={{ flex: 1, marginLeft: 12 }}>
+            <Text style={styles.company} numberOfLines={2}>{listing.companyName}</Text>
+            {posted ? (
+              <Text style={styles.posted} accessibilityLabel={postedLine?.spoken}>
+                {posted}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+        <Text style={styles.title} accessibilityRole="header">{listing.title}</Text>
+        <Text style={styles.meta}>{locationLabel}</Text>
+        <View style={styles.badgeRow}>
+          {tag ? (
+            <View style={styles.tag}>
+              <View style={styles.dot} />
+              <Text style={styles.tagText}>{tag}</Text>
+            </View>
+          ) : null}
+          {primaryBadge === "Agency" ? (
+            <View style={styles.plainTag}><Text style={styles.plainTagText}>{t("jobsAgency")}</Text></View>
+          ) : null}
+          {listing.isFeatured ? (
+            <View style={styles.plainTag}><Text style={styles.plainTagText}>{t("jobsFeatured")}</Text></View>
+          ) : null}
+        </View>
+
+        <View style={styles.facts}>
+          {facts.map((f, i) => (
+            // With three tiles, the last one spans the row so the grid never has a gap.
+            <View key={f.big} style={[styles.fact, facts.length % 2 === 1 && i === facts.length - 1 && styles.factWide]}>
+              <Ionicons name={f.icon} size={18} color={colors.navy} />
+              <Text style={styles.factBig} numberOfLines={2}>{f.big}</Text>
+              <Text style={styles.factSmall} numberOfLines={2}>{f.small}</Text>
+            </View>
+          ))}
+        </View>
+
+        {listing.summary ? (
+          <>
+            <Text style={styles.h2} accessibilityRole="header">{t("detailOverview")}</Text>
+            <Text style={styles.body}>{stripHtmlToPlainText(listing.summary)}</Text>
+          </>
+        ) : null}
+
+        {tags.length > 0 ? (
+          <>
+            <Text style={styles.h2} accessibilityRole="header">{t("detailSupport")}</Text>
+            <Text style={styles.body}>{tags.map(tag => jobChipLabel(tag, locale)).join(" · ")}</Text>
+          </>
+        ) : null}
+
+        {listing.agencyName ? (
+          <Text style={styles.agencyLine}>{t("jobsVia", { name: listing.agencyName })}</Text>
+        ) : null}
+
+        {agencySiteUrl ? (
+          <Pressable
+            style={styles.agencyContactBtn}
+            onPress={() => {
+              try {
+                openExternalUrlInApp(agencySiteUrl);
+              } catch {
+                /* invalid agency URL */
+              }
+            }}
+            accessibilityRole="link"
+            accessibilityLabel={t("externalAgencySite")}
+          >
+            <Ionicons name="business-outline" size={18} color={colors.navy} />
+            <Text style={styles.agencyContactText}>{t("externalAgencySite")}</Text>
+            <Ionicons name="open-outline" size={16} color={colors.text2} />
+          </Pressable>
+        ) : null}
+
+        <Text style={styles.disclaimer}>{t("externalSharing")}</Text>
+      </ScrollView>
+      <View style={[styles.persistentBar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+        <Pressable
+          onPress={() => applyMut.mutate()}
+          disabled={applyMut.isPending}
+          style={[styles.applyBtn, applyMut.isPending && { opacity: 0.7 }]}
+          accessibilityRole="button"
+          accessibilityLabel={applyMut.isError ? t("retry") : t("detailApply")}
+        >
+          {applyMut.isPending ? (
+            <ActivityIndicator color={colors.white} />
+          ) : (
+            <>
+              <Text style={styles.applyText}>{applyMut.isError ? t("retry") : t("detailApply")}</Text>
+              <Ionicons name="arrow-up-outline" size={16} color={colors.cyan} style={{ transform: [{ rotate: "45deg" }] }} />
+            </>
+          )}
+        </Pressable>
+        <Text style={[styles.persistentStatus, applyMut.isError && styles.persistentError]}>
+          {applyMut.isError ? t("externalOpenHelp") : connected ? t("jobsApplyEmployer") : t("jobsApplySource")}
+        </Text>
+      </View>
+      <JobSeekerBenefitsSheet
+        visible={benefitsOpen}
+        onClose={() => setBenefitsOpen(false)}
+        onCreateProfile={() => {
+          setBenefitsOpen(false);
+          openRegister(`/external-job/${listingId}`);
+        }}
+      />
+    </View>
   );
 }
 
@@ -233,27 +316,35 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     paddingHorizontal: 16,
   },
-  heroShell: { marginBottom: 12, borderRadius: radii.lg, overflow: "hidden" },
-  heroInner: { flex: 1, padding: 18 },
-  badgeRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 8, marginBottom: 12 },
-  badge: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: colors.purpleMuted,
+  topBar: { flexDirection: "row", justifyContent: "space-between", marginBottom: 14 },
+  companyRow: { flexDirection: "row", alignItems: "center" },
+  logoWell: {
+    width: 60,
+    height: 60,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: colors.purpleBorder,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
   },
-  badgeText: { fontSize: 12, fontFamily: fontFamily.bold, color: colors.purpleTextDark },
-  badgeAgency: { backgroundColor: colors.purpleMuted, borderColor: colors.purpleBorder },
-  badgeTextAgency: { color: colors.purpleTextDark },
-  badgeFeatured: { backgroundColor: colors.brandSoft, borderColor: colors.teal },
-  badgeTextFeatured: { fontSize: 12, fontFamily: fontFamily.bold, color: colors.textMarketing },
-  title: { fontSize: 22, fontFamily: fontFamily.heading, color: colors.navy, letterSpacing: -0.35 },
-  company: { marginTop: 10, fontSize: 17, fontFamily: fontFamily.semiBold, color: colors.textMarketing },
-  meta: { marginTop: 8, fontSize: 14, fontFamily: fontFamily.regular, color: colors.textMuted },
-  tags: { marginTop: 10, fontSize: 14, fontFamily: fontFamily.medium, color: colors.navy },
+  company: { fontSize: 14.5, fontFamily: fontFamily.semiBold, color: colors.navy },
+  posted: { marginTop: 2, fontSize: 13, fontFamily: fontFamily.medium, color: colors.text2 },
+  title: { marginTop: 18, fontSize: 26, lineHeight: 31, fontFamily: fontFamily.headingStrong, color: colors.navy, letterSpacing: -0.7 },
+  meta: { marginTop: 8, fontSize: 15, fontFamily: fontFamily.bold, color: colors.navy },
+  badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  tag: { flexDirection: "row", alignItems: "center", backgroundColor: colors.coralTint, borderRadius: 13, paddingHorizontal: 9, height: 26 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.coral, marginRight: 6 },
+  tagText: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.navy },
+  plainTag: { borderRadius: 13, paddingHorizontal: 9, height: 26, justifyContent: "center", backgroundColor: colors.panel },
+  plainTagText: { fontFamily: fontFamily.semiBold, fontSize: 12, color: colors.navy },
+  facts: { marginTop: 20, flexDirection: "row", flexWrap: "wrap", gap: 8, padding: 8, borderRadius: 22, backgroundColor: colors.paleBlue },
+  fact: { width: "48.5%", flexGrow: 1, flexBasis: "45%", backgroundColor: colors.white, borderRadius: 16, padding: 14 },
+  factWide: { width: "100%", flexBasis: "100%" },
+  factBig: { marginTop: 10, fontSize: 15.5, fontFamily: fontFamily.heading, color: colors.navy },
+  factSmall: { marginTop: 2, fontSize: 13, lineHeight: 18, fontFamily: fontFamily.regular, color: colors.text2 },
+  h2: { marginTop: 26, fontSize: 20, fontFamily: fontFamily.headingStrong, color: colors.navy, letterSpacing: -0.5 },
   body: {
     marginTop: 8,
     fontSize: 15,
@@ -321,19 +412,17 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   persistentBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
     paddingHorizontal: 16,
     paddingTop: 10,
-    paddingBottom: 8,
     backgroundColor: colors.white,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
   },
   persistentCopy: { flex: 1, minWidth: 0 },
   persistentTitle: { fontSize: 13, fontFamily: fontFamily.bold, color: colors.navy },
-  persistentStatus: { marginTop: 2, fontSize: 11, lineHeight: 15, fontFamily: fontFamily.regular, color: colors.textMuted },
+  persistentStatus: { marginTop: 8, textAlign: "center", fontSize: 12.5, lineHeight: 17, fontFamily: fontFamily.medium, color: colors.text2 },
+  applyBtn: { minHeight: 52, borderRadius: 26, backgroundColor: colors.navy, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
+  applyText: { fontFamily: fontFamily.semiBold, fontSize: 16, color: colors.white },
   persistentError: { color: colors.error },
   persistentButton: { minWidth: 112 },
 });

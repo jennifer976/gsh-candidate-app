@@ -4,7 +4,7 @@ import { useAppCopy } from "@/lib/i18n";
 import { useAccountCopy } from "@/lib/i18n/useAccountCopy";
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
@@ -20,12 +20,9 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { GshGradientPrimaryButton } from "@/components/GshGradientPrimaryButton";
-import {
-  GshLinkRow,
-  GshScreenIntro,
-  GshSectionTitle,
-} from "@/components/gsh-ui-kit";
+import { DepthButton } from "@/components/gsh-brand";
+import { BackBar, LargeTitle } from "@/components/native/NativeKit";
+import { GshLinkRow, GshSectionTitle } from "@/components/gsh-ui-kit";
 import { GshScreenBackground } from "@/components/GshScreenBackground";
 import { changePassword, deleteCandidateAccount } from "@/lib/api-client";
 import {
@@ -123,6 +120,8 @@ function SettingsScreen() {
 
   return (
     <GshScreenBackground>
+      <Stack.Screen options={{ headerShown: false }} />
+      <BackBar onBack={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))} />
       <SafeAreaView style={styles.safe} edges={["bottom"]}>
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -132,12 +131,9 @@ function SettingsScreen() {
             contentContainerStyle={styles.pad}
             showsVerticalScrollIndicator={false}
           >
-            <GshScreenIntro
-              eyebrow={t("account")}
-              title={t("settings")}
-              subtitle={t("intro")}
-              style={{ marginBottom: 8 }}
-            />
+            <View style={{ marginHorizontal: -16, marginBottom: 8 }}>
+              <LargeTitle title={t("settings")} sub={t("intro")} />
+            </View>
 
             <AppLanguageSetting />
             {Platform.OS !== "web" ? (
@@ -152,7 +148,7 @@ function SettingsScreen() {
                     accessibilityLabel={t("vibration")}
                     value={hapticsEnabled}
                     onValueChange={setHapticsEnabled}
-                    trackColor={{ false: "#cbd5e1", true: colors.cyan }}
+                    trackColor={{ false: "#d5dae6", true: "#0d194e" }}
                     thumbColor={colors.white}
                   />
                 </View>
@@ -195,11 +191,14 @@ function SettingsScreen() {
               autoCapitalize="none"
             />
 
-            <GshGradientPrimaryButton
+            <DepthButton
               title={mut.isPending ? t("saving") : t("updatePassword")}
               onPress={savePw}
               disabled={mut.isPending}
-              containerStyle={{ marginTop: 8 }}
+              variant="navy"
+              size="md"
+              icon={null}
+              style={{ marginTop: 8 }}
             />
 
             <GshSectionTitle title={ac("Your data")} />
@@ -298,9 +297,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     backgroundColor: colors.white,
-    borderRadius: radii.lg,
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.line,
     padding: 14,
     marginBottom: 10,
   },
@@ -327,23 +326,21 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    paddingHorizontal: 14,
-    paddingVertical: Platform.OS === "ios" ? 14 : 10,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: Platform.OS === "ios" ? 14 : 12,
     fontSize: 16,
     fontFamily: fontFamily.regular,
-    backgroundColor: colors.background,
+    backgroundColor: colors.panel,
     marginBottom: 12,
     color: colors.textPrimary,
   },
   dangerCard: {
     borderWidth: 1,
     borderColor: colors.error,
-    borderRadius: radii.lg,
-    padding: 14,
-    backgroundColor: "rgba(220, 38, 38, 0.06)",
+    borderRadius: 22,
+    padding: 16,
+    backgroundColor: "rgba(220, 38, 38, 0.05)",
   },
   dangerTitle: {
     fontFamily: fontFamily.bold,

@@ -2,6 +2,8 @@ export type PublicExternalJobFilters = {
   sourceType?: string;
   q?: string;
   location?: string;
+  /** ISO country code, e.g. "US". Used for live role counts. */
+  country?: string;
   benefit?: string;
   experienceLevel?: string;
   workMode?: string;
@@ -18,7 +20,7 @@ export function externalJobQuery(
   filters: PublicExternalJobFilters = {},
 ): string {
   const query = new URLSearchParams();
-  for (const key of ["sourceType", "q", "location", "benefit", "experienceLevel", "workMode"] as const) {
+  for (const key of ["sourceType", "q", "location", "country", "benefit", "experienceLevel", "workMode"] as const) {
     const value = filters[key]?.trim();
     if (value) query.set(key, value);
   }

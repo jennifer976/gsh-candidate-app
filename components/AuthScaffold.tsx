@@ -14,8 +14,7 @@ import {
   type TextInputProps,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { DecorRing, PosterTitle } from "@/components/gsh-brand";
-import { brandLockupWhite } from "@/lib/brand-assets";
+import { brandMarkNavy } from "@/lib/brand-assets";
 import { useAccountCopy } from "@/lib/i18n/useAccountCopy";
 import { colors, fontFamily } from "@/lib/theme";
 
@@ -45,8 +44,6 @@ export function AuthScaffold({
 
   return (
     <View style={styles.root}>
-      <DecorRing size={320} thickness={46} color="rgba(66,224,227,0.1)" style={{ top: -140, right: -140 }} />
-      <DecorRing size={220} thickness={30} color="rgba(255,255,255,0.05)" style={{ bottom: 60, left: -120 }} />
       <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.flex}>
           <ScrollView
@@ -63,23 +60,21 @@ export function AuthScaffold({
                   accessibilityLabel={ac("Back")}
                   hitSlop={6}
                 >
-                  <Ionicons name="chevron-back" size={22} color={colors.white} />
+                  <Ionicons name="arrow-back" size={20} color={colors.navy} />
                 </Pressable>
               ) : null}
-              <Image
-                source={brandLockupWhite}
-                style={styles.logo}
-                resizeMode="contain"
-                accessibilityLabel="Global Sponsor Hub"
-              />
             </View>
 
-            <View style={styles.freePill}>
-              <Ionicons name="sparkles" size={13} color={colors.cyan} />
-              <Text style={styles.freeText}>{ac("Free for candidates")}</Text>
-            </View>
-
-            <PosterTitle lead={lead} highlight={highlight} onDark highlightTone="cyan" size={40} style={styles.title} />
+            <Image
+              source={brandMarkNavy}
+              style={styles.mark}
+              resizeMode="contain"
+              accessibilityLabel="Global Sponsor Hub"
+            />
+            <Text style={styles.title} accessibilityRole="header">
+              {[lead, highlight].filter(Boolean).join(" ").replace(/\.$/, "")}
+              <Text style={{ color: colors.cyan }}>.</Text>
+            </Text>
             <Text style={styles.subtitle}>{subtitle}</Text>
 
             {mode && onSwitchMode ? (
@@ -128,8 +123,8 @@ export function AuthField({
         <TextInput
           {...input}
           accessibilityLabel={input.accessibilityLabel ?? label}
-          placeholderTextColor="rgba(255,255,255,0.4)"
-          selectionColor={colors.cyan}
+          placeholderTextColor={colors.text2}
+          selectionColor={colors.navy}
           onFocus={(e) => {
             setFocused(true);
             input.onFocus?.(e);
@@ -155,86 +150,74 @@ export function AuthFeedback({ children }: { children: string }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.navy, overflow: "hidden" },
+  root: { flex: 1, backgroundColor: colors.white },
   flex: { flex: 1 },
-  content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 12, paddingBottom: 28 },
+  content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 28 },
   topRow: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 12 },
   back: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "rgba(255,255,255,0.1)",
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
   },
-  logo: { width: 180, height: 42 },
-  freePill: {
-    alignSelf: "flex-start",
-    marginTop: 26,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "rgba(66,224,227,0.14)",
-  },
-  freeText: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.cyan },
-  title: { marginTop: 16 },
+  mark: { width: 44, height: 44, marginTop: 14 },
+  title: { marginTop: 14, fontFamily: fontFamily.headingStrong, fontSize: 30, lineHeight: 36, letterSpacing: -0.9, color: colors.navy },
   subtitle: {
-    marginTop: 14,
-    fontFamily: fontFamily.medium,
+    marginTop: 8,
+    fontFamily: fontFamily.regular,
     fontSize: 15,
     lineHeight: 22,
-    color: "rgba(255,255,255,0.72)",
+    color: colors.text2,
   },
   switch: {
-    marginTop: 24,
+    marginTop: 20,
     flexDirection: "row",
-    padding: 5,
+    padding: 4,
     gap: 4,
-    borderRadius: 16,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    borderRadius: 14,
+    backgroundColor: colors.panel,
   },
-  switchCell: { flex: 1, minHeight: 42, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  switchCellOn: { backgroundColor: colors.cyan, borderBottomWidth: 3, borderBottomColor: colors.navyDeep },
-  switchText: { fontFamily: fontFamily.bold, fontSize: 13, color: "rgba(255,255,255,0.7)" },
-  switchTextOn: { fontFamily: fontFamily.extraBold, color: colors.navy },
-  body: { marginTop: 22 },
-  field: { marginBottom: 16 },
+  switchCell: { flex: 1, minHeight: 40, borderRadius: 11, alignItems: "center", justifyContent: "center" },
+  switchCellOn: { backgroundColor: colors.white, shadowColor: colors.navy, shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  switchText: { fontFamily: fontFamily.semiBold, fontSize: 13.5, color: colors.text2 },
+  switchTextOn: { color: colors.navy },
+  body: { marginTop: 20 },
+  field: { marginBottom: 14 },
   fieldLabel: {
-    marginBottom: 8,
-    fontFamily: fontFamily.bold,
-    fontSize: 12,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-    color: "rgba(255,255,255,0.75)",
+    marginBottom: 6,
+    fontFamily: fontFamily.semiBold,
+    fontSize: 13,
+    color: colors.navy,
   },
   inputWrap: {
-    minHeight: 54,
+    minHeight: 52,
     flexDirection: "row",
     alignItems: "center",
     borderRadius: 16,
-    borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.16)",
-    backgroundColor: "rgba(255,255,255,0.06)",
+    borderWidth: 1.5,
+    borderColor: colors.panel,
+    backgroundColor: colors.panel,
   },
-  inputWrapFocused: { borderColor: colors.cyan },
+  inputWrapFocused: { borderColor: colors.navy, backgroundColor: colors.white },
   input: {
     flex: 1,
     paddingHorizontal: 16,
     paddingVertical: Platform.OS === "ios" ? 15 : 12,
     fontSize: 16,
     fontFamily: fontFamily.medium,
-    color: colors.white,
+    color: colors.navy,
   },
   feedback: {
     marginBottom: 12,
     padding: 12,
     borderRadius: 12,
     overflow: "hidden",
-    backgroundColor: "rgba(255,241,242,0.95)",
-    color: "#9f1239",
+    backgroundColor: colors.coralTint,
+    color: colors.coralText,
     fontFamily: fontFamily.medium,
     lineHeight: 21,
   },
