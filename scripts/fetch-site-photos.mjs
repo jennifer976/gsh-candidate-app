@@ -10,14 +10,15 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_DIR = join(ROOT, "assets", "photos");
 const BASE = "https://www.globalsponsorhub.com/_next/image";
 
+// toronto.webp and berlin.webp are not listed: the website still has the old Toronto street photo and the
+// old Berlin street photo. The app uses its own photos (Toronto skyline with the CN Tower, Pexels 4444022;
+// Brandenburg Gate, Pexels 36895172). Do not re-add them here.
 const PHOTOS = [
   ["hero-walker.webp", "/marketing/gsh-hero-walker-2x.webp"],
   ["about-city.webp", "/marketing/editorial/about-city-conversation.jpg"],
   ["dublin.webp", "/marketing/graded/01-dublin.jpg"],
   ["arrival.webp", "/marketing/graded/03-arrival.jpg"],
-  ["toronto.webp", "/marketing/graded/05-toronto.jpg"],
   ["sydney.webp", "/marketing/graded/06-sydney.jpg"],
-  ["berlin.webp", "/marketing/graded/07-berlin.jpg"],
   ["amsterdam.webp", "/marketing/graded/09-amsterdam.jpg"],
   ["newyork.webp", "/marketing/graded/11-newyork.jpg"],
   ["specialists.webp", "/marketing/graded/13-specialists-hero.jpg"],

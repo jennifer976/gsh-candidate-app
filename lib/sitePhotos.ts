@@ -48,8 +48,8 @@ export const COUNTRY_PHOTO: Record<string, SitePhotoKey> = {
 
 export const PHOTO_ALT: Partial<Record<SitePhotoKey, string>> = {
   sydney: "Sydney Harbour and the Opera House",
-  toronto: "A street in downtown Toronto",
-  berlin: "A Berlin street with the television tower in the distance",
+  toronto: "The Toronto skyline and the CN Tower across the water",
+  berlin: "The Brandenburg Gate in Berlin",
   dublin: "Ha'penny Bridge over the Liffey in Dublin",
   amsterdam: "Canal houses along a canal in Amsterdam",
   newyork: "Tall buildings on a street in New York",

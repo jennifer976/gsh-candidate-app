@@ -530,7 +530,7 @@ export default function JobDetailScreen() {
       >
         <View style={[styles.photoHeader, { height: headerHeight }]}>
           {photo ? (
-            <Image source={photo} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+            <Image source={photo} style={[StyleSheet.absoluteFillObject, { width: "100%", height: "100%" }]} resizeMode="cover" />
           ) : (
             <View style={[StyleSheet.absoluteFillObject, { backgroundColor: colors.navy }]}>
               <GshMark
