@@ -35,6 +35,16 @@ export type OnboardingState = {
     mobilityPreference?: "move" | "remote" | "either" | null;
   };
   options?: { categories?: CandidateCategories };
+  /** Saved answers for the one-screen profile step, with older answers mapped by the backend. */
+  profileStep?: {
+    role?: { scheme?: string; code?: string; label?: string | null; schemeVersion?: string } | null;
+    skills?: string[] | null;
+    countries?: string[] | null;
+    remoteAnywhere?: boolean | null;
+    rightToWork?: "needs_sponsorship" | "has_right" | "both" | null;
+    optIn?: boolean | null;
+    complete?: boolean;
+  };
 };
 
 export const PART1 = ["01-job", "02-years", "03-live", "04-targets"] as const;

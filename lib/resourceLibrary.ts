@@ -34,9 +34,9 @@ export const RESOURCE_LIBRARY: ResourceItem[] = [
     blurb: guide.metaDescription,
     href: guideRoute(guide.path),
   })),
-  { id: "plan", kind: "tools", format: "Tools", title: "Plan the visa, and the move", blurb: "After a hire, or visa questions before you go.", href: "/relocation-help" },
+  { id: "plan", kind: "tools", format: "Tools", title: "Plan the visa, and the move", blurb: "After a hire, or visa questions before you go.", href: "/partners" },
   { id: "currency", kind: "tools", format: "Tools", title: "Currency converter", blurb: "Put a salary into a currency you know. Not a benchmark.", href: "/currency-converter" },
-  { id: "worksheets", kind: "tools", format: "Tools", title: "Move worksheets", blurb: "Budget and country scorecard — you fill them in.", href: "/relocation-worksheets" },
+  { id: "worksheets", kind: "tools", format: "Tools", title: "Move worksheets", blurb: "Budget and country scorecard, which you fill in.", href: "/relocation-worksheets" },
   { id: "cv", kind: "tools", format: "Tools", title: "CV quality check", blurb: "Check structure, contact details, dates, and measurable results.", href: "/cv-quality-checker" },
   ...CANDIDATE_TEMPLATES.map((template): ResourceItem => ({
     id: template.slug,

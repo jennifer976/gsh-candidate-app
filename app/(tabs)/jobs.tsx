@@ -1,7 +1,6 @@
 import { useAccountCopy } from "@/lib/i18n/useAccountCopy";
 import { useAppCopy } from "@/lib/i18n";
 import {
-  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -10,7 +9,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   Pressable,
@@ -46,49 +44,21 @@ import {
 } from "@/lib/jobCardFields";
 import { useSignInPrompt } from "@/lib/useSignInPrompt";
 import { colors, fontFamily, shadows } from "@/lib/theme";
-import type { ExternalJobListingPublic, Job } from "@/types/models";
+import {
+  buildOneJobsList,
+  fetchAllPages,
+  isFeaturedEntry,
+  isPostedOnHub,
+  type JobsListEntry,
+} from "@/lib/jobsOneList";
+import type { Job } from "@/types/models";
 
-type FeedTab = "direct" | "connected" | "curated";
 type SortMode = "newest" | "salary";
 
 type ListRow =
   | { kind: "search" }
   | { kind: "meta" }
-  | { kind: "job"; job: Job | ExternalJobListingPublic; lane: FeedTab };
-
-function salarySortValue(job: Job | ExternalJobListingPublic): number {
-  const j = job as Job;
-  const max = typeof j.maxSalary === "number" ? j.maxSalary : null;
-  const min = typeof j.minSalary === "number" ? j.minSalary : null;
-  if (max != null && min != null) return Math.max(max, min);
-  if (max != null) return max;
-  if (min != null) return min;
-  return -1;
-}
-
-function postedSortValue(job: Job | ExternalJobListingPublic): number {
-  const j = job as Job & ExternalJobListingPublic;
-  const raw =
-    j.externalPostedAt ??
-    j.createdAt ??
-    (j as { updatedAt?: string }).updatedAt ??
-    "";
-  const t = new Date(raw).getTime();
-  return Number.isFinite(t) ? t : 0;
-}
-
-function sortJobs<T extends Job | ExternalJobListingPublic>(
-  rows: T[],
-  sort: SortMode,
-): T[] {
-  const copy = [...rows];
-  if (sort === "salary") {
-    copy.sort((a, b) => salarySortValue(b) - salarySortValue(a));
-  } else {
-    copy.sort((a, b) => postedSortValue(b) - postedSortValue(a));
-  }
-  return copy;
-}
+  | { kind: "job"; entry: JobsListEntry };
 
 function countActiveFilters(draft: JobsFilterDraft): number {
   return (
@@ -100,7 +70,6 @@ function countActiveFilters(draft: JobsFilterDraft): number {
 
 export default function JobsTabScreen() {
   const { t, locale, intlLocale } = useAppCopy();
-  const ac = useAccountCopy();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { signedIn, openSignIn } = useSignInPrompt();
@@ -112,7 +81,6 @@ export default function JobsTabScreen() {
   }>();
   const qc = useQueryClient();
 
-  const [feedTab, setFeedTab] = useState<FeedTab>("direct");
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
   const [pullRefreshing, setPullRefreshing] = useState(false);
@@ -148,91 +116,84 @@ export default function JobsTabScreen() {
     return () => clearTimeout(timer);
   }, [q]);
 
-  const hubJobsQuery = useInfiniteQuery({
+  const hubJobsQuery = useQuery({
     queryKey: [
       "public-jobs",
+      "one-list",
       debouncedQ,
       locationFilter,
       mobilityFilter,
       workModeFilter,
       visaRouteFilter,
     ],
-    initialPageParam: 1,
-    queryFn: ({ pageParam }) =>
-      fetchPublicJobs({
-        q: debouncedQ || undefined,
-        location: locationFilter.trim() || undefined,
-        benefit: mobilityFilter.trim() || undefined,
-        workMode: workModeFilter || undefined,
-        visaRoute: visaRouteFilter.trim() || undefined,
-        page: pageParam,
-        perPage: 25,
-      }),
-    getNextPageParam: (lastPage) =>
-      lastPage.page * lastPage.perPage < lastPage.total
-        ? lastPage.page + 1
-        : undefined,
+    queryFn: () =>
+      fetchAllPages((page) =>
+        fetchPublicJobs({
+          q: debouncedQ || undefined,
+          location: locationFilter.trim() || undefined,
+          benefit: mobilityFilter.trim() || undefined,
+          workMode: workModeFilter || undefined,
+          visaRoute: visaRouteFilter.trim() || undefined,
+          page,
+          perPage: 50,
+        }),
+      ),
     staleTime: 60_000,
   });
 
-  const curatedJobsQuery = useInfiniteQuery({
+  // Every external listing, as the website jobs page loads them (no source filter).
+  const externalJobsQuery = useQuery({
     queryKey: [
       "external-job-listings",
-      "home-tab",
+      "one-list",
       debouncedQ,
       locationFilter,
       mobilityFilter,
       workModeFilter,
     ],
-    initialPageParam: 1,
-    queryFn: ({ pageParam }) =>
-      fetchPublicExternalJobListings({
-        q: debouncedQ || undefined,
-        location: locationFilter.trim() || undefined,
-        benefit: mobilityFilter || undefined,
-        workMode: workModeFilter || undefined,
-        sourceRelationship: "curated_external",
-        page: pageParam,
-        perPage: 25,
-      }),
-    getNextPageParam: (lastPage) =>
-      lastPage.page * lastPage.perPage < lastPage.total
-        ? lastPage.page + 1
-        : undefined,
+    queryFn: () =>
+      fetchAllPages((page) =>
+        fetchPublicExternalJobListings({
+          q: debouncedQ || undefined,
+          location: locationFilter.trim() || undefined,
+          benefit: mobilityFilter || undefined,
+          workMode: workModeFilter || undefined,
+          page,
+          perPage: 50,
+        }),
+      ),
     staleTime: 60_000,
   });
 
-  const connectedJobsQuery = useInfiniteQuery({
+  // Agency roles submitted on Global Sponsor Hub, which the website puts with its own roles.
+  const agencyJobsQuery = useQuery({
     queryKey: [
       "external-job-listings",
-      "connected",
+      "agency-submitted",
       debouncedQ,
       locationFilter,
       mobilityFilter,
       workModeFilter,
     ],
-    initialPageParam: 1,
-    queryFn: ({ pageParam }) =>
-      fetchPublicExternalJobListings({
-        q: debouncedQ || undefined,
-        location: locationFilter.trim() || undefined,
-        benefit: mobilityFilter || undefined,
-        workMode: workModeFilter || undefined,
-        sourceRelationship: "employer_connected",
-        page: pageParam,
-        perPage: 25,
-      }),
-    getNextPageParam: (lastPage) =>
-      lastPage.page * lastPage.perPage < lastPage.total
-        ? lastPage.page + 1
-        : undefined,
+    queryFn: () =>
+      fetchAllPages((page) =>
+        fetchPublicExternalJobListings({
+          q: debouncedQ || undefined,
+          location: locationFilter.trim() || undefined,
+          benefit: mobilityFilter || undefined,
+          workMode: workModeFilter || undefined,
+          sourceType: "agency_submitted",
+          page,
+          perPage: 50,
+        }),
+      ),
     staleTime: 60_000,
   });
 
+  // Preview count for the filter sheet: the same one list, with the draft filters.
   const draftPreviewQuery = useQuery({
     queryKey: [
       "jobs-filter-preview",
-      feedTab,
       debouncedQ,
       draft.location,
       draft.mobility,
@@ -241,27 +202,22 @@ export default function JobsTabScreen() {
     ],
     enabled: filterOpen,
     queryFn: async () => {
-      if (feedTab === "direct") {
-        return fetchPublicJobs({
-          q: debouncedQ || undefined,
-          location: draft.location.trim() || undefined,
-          benefit: draft.mobility.trim() || undefined,
-          workMode: draft.workMode || undefined,
-          visaRoute: visaRouteFilter.trim() || undefined,
-          page: 1,
-          perPage: 1,
-        });
-      }
-      return fetchPublicExternalJobListings({
+      const common = {
         q: debouncedQ || undefined,
         location: draft.location.trim() || undefined,
-        benefit: draft.mobility || undefined,
+        benefit: draft.mobility.trim() || undefined,
         workMode: draft.workMode || undefined,
-        sourceRelationship:
-          feedTab === "connected" ? "employer_connected" : "curated_external",
-        page: 1,
-        perPage: 1,
-      });
+      };
+      const [direct, external, agency] = await Promise.all([
+        fetchAllPages((page) =>
+          fetchPublicJobs({ ...common, visaRoute: visaRouteFilter.trim() || undefined, page, perPage: 50 }),
+        ),
+        fetchAllPages((page) => fetchPublicExternalJobListings({ ...common, page, perPage: 50 })),
+        fetchAllPages((page) =>
+          fetchPublicExternalJobListings({ ...common, sourceType: "agency_submitted", page, perPage: 50 }),
+        ),
+      ]);
+      return buildOneJobsList(direct.data, external.data, agency.data, "newest").length;
     },
     staleTime: 15_000,
   });
@@ -308,78 +264,35 @@ export default function JobsTabScreen() {
     return m;
   }, [savedJobsQuery.data]);
 
-  const hubJobs = hubJobsQuery.data?.pages.flatMap((page) => page.data) ?? [];
-  const curatedJobs =
-    curatedJobsQuery.data?.pages.flatMap((page) => page.data) ?? [];
-  const connectedJobs =
-    connectedJobsQuery.data?.pages.flatMap((page) => page.data) ?? [];
-
-  const laneRows =
-    feedTab === "direct"
-      ? hubJobs
-      : feedTab === "connected"
-        ? connectedJobs
-        : curatedJobs;
-  const laneQuery =
-    feedTab === "direct"
-      ? hubJobsQuery
-      : feedTab === "connected"
-        ? connectedJobsQuery
-        : curatedJobsQuery;
-  const laneLoading = laneQuery.isLoading && !laneQuery.data;
-  const showingFallback =
-    feedTab !== "curated" &&
-    !laneLoading &&
-    !laneQuery.isError &&
-    laneRows.length === 0 &&
-    !curatedJobsQuery.isError &&
-    (curatedJobs.length > 0 || curatedJobsQuery.isLoading);
-  const shownLane: FeedTab = showingFallback ? "curated" : feedTab;
-  const shownQuery = showingFallback ? curatedJobsQuery : laneQuery;
-  const unsortedRows = showingFallback ? curatedJobs : laneRows;
   const listRows = useMemo(
-    () => sortJobs(unsortedRows, sortMode),
-    [unsortedRows, sortMode],
+    () =>
+      buildOneJobsList(
+        hubJobsQuery.data?.data ?? [],
+        externalJobsQuery.data?.data ?? [],
+        agencyJobsQuery.data?.data ?? [],
+        sortMode,
+      ),
+    [hubJobsQuery.data, externalJobsQuery.data, agencyJobsQuery.data, sortMode],
   );
 
   const listBootloading =
-    laneLoading ||
-    (showingFallback &&
-      curatedJobsQuery.isLoading &&
-      !curatedJobsQuery.data);
-  const activeError = laneQuery.isError;
-  const activeHasNextPage = shownQuery.hasNextPage;
-  const activeFetchingNextPage = shownQuery.isFetchingNextPage;
-  const loadNextPage = useCallback(() => {
-    if (!activeHasNextPage || activeFetchingNextPage) return;
-    void shownQuery.fetchNextPage();
-  }, [activeFetchingNextPage, activeHasNextPage, shownQuery]);
+    (hubJobsQuery.isLoading && !hubJobsQuery.data) ||
+    (externalJobsQuery.isLoading && !externalJobsQuery.data) ||
+    (agencyJobsQuery.isLoading && !agencyJobsQuery.data);
+  // Only an error from every source leaves the list empty; one failed source still shows the others.
+  const activeError = hubJobsQuery.isError && externalJobsQuery.isError && agencyJobsQuery.isError;
 
   const onRefresh = useCallback(() => {
     setPullRefreshing(true);
     void Promise.all([
       hubJobsQuery.refetch(),
-      curatedJobsQuery.refetch(),
-      connectedJobsQuery.refetch(),
+      externalJobsQuery.refetch(),
+      agencyJobsQuery.refetch(),
       ...(signedIn ? [savedJobsQuery.refetch()] : []),
     ]).finally(() => setPullRefreshing(false));
-  }, [
-    hubJobsQuery,
-    curatedJobsQuery,
-    connectedJobsQuery,
-    savedJobsQuery,
-    signedIn,
-  ]);
+  }, [hubJobsQuery, externalJobsQuery, agencyJobsQuery, savedJobsQuery, signedIn]);
 
-  const firstPageTotal = shownQuery.data?.pages[0]?.total;
-  const resultCount =
-    listBootloading || activeError
-      ? null
-      : shownLane === "direct" && visaRouteFilter
-        ? listRows.length
-        : typeof firstPageTotal === "number"
-          ? firstPageTotal
-          : null;
+  const resultCount = listBootloading || activeError ? null : listRows.length;
 
   const appliedFilters: JobsFilterDraft = {
     location: locationFilter,
@@ -389,10 +302,7 @@ export default function JobsTabScreen() {
   const filterCount = countActiveFilters(appliedFilters);
   const narrowed = Boolean(debouncedQ) || filterCount > 0;
 
-  const previewCount =
-    draftPreviewQuery.data && typeof draftPreviewQuery.data.total === "number"
-      ? draftPreviewQuery.data.total
-      : null;
+  const previewCount = typeof draftPreviewQuery.data === "number" ? draftPreviewQuery.data : null;
 
   const openFilters = useCallback(() => {
     setDraft({
@@ -446,13 +356,12 @@ export default function JobsTabScreen() {
     if (activeError || listBootloading) return head;
     return [
       ...head,
-      ...listRows.map((job) => ({
+      ...listRows.map((entry) => ({
         kind: "job" as const,
-        job,
-        lane: shownLane,
+        entry,
       })),
     ];
-  }, [activeError, listBootloading, listRows, shownLane]);
+  }, [activeError, listBootloading, listRows]);
 
   const header = (
     <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
@@ -472,30 +381,6 @@ export default function JobsTabScreen() {
         </Pressable>
       </View>
 
-      <View style={styles.segmentTrack}>
-        {(
-          [
-            { id: "direct" as const, label: t("jobsDirectTab") },
-            { id: "connected" as const, label: t("jobsConnectedTab") },
-            { id: "curated" as const, label: t("jobsExternalTab") },
-          ] as const
-        ).map((opt) => {
-          const on = feedTab === opt.id;
-          return (
-            <Pressable
-              key={opt.id}
-              onPress={() => setFeedTab(opt.id)}
-              style={[styles.segment, on && styles.segmentOn]}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on }}
-            >
-              <Text style={[styles.segmentText, on && styles.segmentTextOn]}>
-                {opt.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
     </View>
   );
 
@@ -670,11 +555,6 @@ export default function JobsTabScreen() {
               <Text style={styles.resultsWhere}>{locationSuffix}</Text>
             </Text>
           ) : null}
-          {showingFallback ? (
-            <Text style={styles.fallbackHint}>
-              {ac("Now showing external roles")}
-            </Text>
-          ) : null}
         </View>
         <Pressable
           onPress={toggleSort}
@@ -705,7 +585,11 @@ export default function JobsTabScreen() {
           <Text style={styles.emptyBody}>{t("newsErrorHelp")}</Text>
           <DepthButton
             title={t("retry")}
-            onPress={() => void laneQuery.refetch()}
+            onPress={() => {
+              void hubJobsQuery.refetch();
+              void externalJobsQuery.refetch();
+              void agencyJobsQuery.refetch();
+            }}
             variant="navy"
             size="md"
             icon={null}
@@ -744,7 +628,7 @@ export default function JobsTabScreen() {
         keyExtractor={(item, index) => {
           if (item.kind === "search") return "search";
           if (item.kind === "meta") return "meta";
-          return item.job._id || `job-${index}`;
+          return `${item.entry.source}-${item.entry.job._id}` || `job-${index}`;
         }}
         stickyHeaderIndices={[0]}
         ListHeaderComponent={header}
@@ -766,14 +650,14 @@ export default function JobsTabScreen() {
           if (item.kind === "search") return renderSearch();
           if (item.kind === "meta") return renderMeta();
 
-          const fields =
-            item.lane === "direct"
-              ? jobCardFieldsFromJob(item.job as Job, locale)
-              : jobCardFieldsFromExternal(
-                  item.job as ExternalJobListingPublic,
-                  locale,
-                );
-          const jobId = item.job._id;
+          const entry = item.entry;
+          const direct = entry.source === "direct";
+          const fields = direct
+            ? jobCardFieldsFromJob(entry.job, locale)
+            : jobCardFieldsFromExternal(entry.job, locale);
+          const jobId = entry.job._id;
+          const postedOnHub = isPostedOnHub(entry);
+          const featured = postedOnHub && isFeaturedEntry(entry);
           const savedRowId = savedJobIdByListingId.get(jobId);
           const cardIndex = Math.max(0, index - 2);
 
@@ -797,8 +681,9 @@ export default function JobsTabScreen() {
                 postedSpoken={fields.postedSpoken}
                 saved={Boolean(savedRowId)}
                 onPress={() => router.push(fields.href as never)}
+                boardTag={featured ? "featured" : postedOnHub ? "posted" : null}
                 onToggleSave={
-                  item.lane === "direct"
+                  direct
                     ? () => {
                         if (!signedIn) {
                           openSignIn("/(tabs)/jobs", {
@@ -816,15 +701,6 @@ export default function JobsTabScreen() {
             </View>
           );
         }}
-        onEndReached={loadNextPage}
-        onEndReachedThreshold={0.4}
-        ListFooterComponent={
-          activeFetchingNextPage ? (
-            <View style={styles.paginationLoader}>
-              <ActivityIndicator color={colors.navy} />
-            </View>
-          ) : null
-        }
       />
 
       <JobsFilterSheet

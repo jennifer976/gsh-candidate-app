@@ -30,6 +30,12 @@ export type JobCardProps = {
   width?: number;
   /** Kept for callers; cards no longer animate in one by one. */
   index?: number;
+  /**
+   * Jobs list tag, as on the website jobs page: "featured" shows "Featured role"
+   * and "Posted on Global Sponsor Hub" on a lifted navy card with a coral shadow;
+   * "posted" shows "Posted on Global Sponsor Hub".
+   */
+  boardTag?: "featured" | "posted" | null;
 };
 
 /** Kept for older callers. Cards no longer stagger in. */
@@ -66,6 +72,7 @@ export function JobCard({
   onToggleSave,
   variant = "full",
   width,
+  boardTag,
 }: JobCardProps) {
   const heart = useHeartPop();
   const rail = variant === "rail";
@@ -77,7 +84,12 @@ export function JobCard({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={postedSpoken ? `${title} at ${company}, ${postedSpoken.charAt(0).toLowerCase()}${postedSpoken.slice(1)}` : `${title} at ${company}`}
-      style={[styles.card, rail ? [styles.rail, width ? { width } : null] : null]}
+      style={[
+        styles.card,
+        rail ? [styles.rail, width ? { width } : null] : null,
+        boardTag === "posted" ? styles.postedCard : null,
+        boardTag === "featured" ? styles.featuredCard : null,
+      ]}
     >
       <View style={styles.top}>
         <View style={styles.logoWell}>
@@ -110,6 +122,20 @@ export function JobCard({
         ) : null}
       </View>
 
+      {boardTag ? (
+        <View style={styles.boardTags}>
+          {boardTag === "featured" ? (
+            <View style={styles.featuredTag}>
+              <View style={styles.featuredDot} />
+              <Text style={styles.featuredTagText}>Featured role</Text>
+            </View>
+          ) : null}
+          <Text style={boardTag === "featured" ? styles.postedNote : styles.postedTag}>
+            Posted on Global Sponsor Hub
+          </Text>
+        </View>
+      ) : null}
+
       <Text style={[styles.title, rail && styles.titleRail]} numberOfLines={2}>
         {title}
       </Text>
@@ -139,6 +165,58 @@ export function JobCard({
 }
 
 const styles = StyleSheet.create({
+  postedCard: {
+    backgroundColor: "#f5f8ff",
+    borderWidth: 1.5,
+    borderColor: "rgba(13,25,78,0.18)",
+    borderLeftWidth: 4,
+    borderLeftColor: "#42e0e3",
+  },
+  featuredCard: {
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.navy,
+    borderRadius: 16,
+    shadowColor: colors.coral,
+    shadowOffset: { width: 6, height: 6 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 6,
+  },
+  boardTags: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 14 },
+  featuredTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    backgroundColor: colors.coral,
+    borderWidth: 1.5,
+    borderColor: colors.navy,
+    borderRadius: 999,
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+  },
+  featuredDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.navy },
+  featuredTagText: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.navy },
+  postedTag: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 11.5,
+    color: colors.navy,
+    backgroundColor: "rgba(66,224,227,0.18)",
+    borderWidth: 1,
+    borderColor: "rgba(66,224,227,0.55)",
+    borderRadius: 999,
+    paddingVertical: 3,
+    paddingHorizontal: 9,
+    overflow: "hidden",
+  },
+  postedNote: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 12,
+    color: colors.navy,
+    borderLeftWidth: 2.5,
+    borderLeftColor: "#42e0e3",
+    paddingLeft: 8,
+  },
   card: {
     backgroundColor: colors.white,
     borderRadius: 22,

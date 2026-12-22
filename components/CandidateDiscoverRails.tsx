@@ -46,7 +46,7 @@ const MOBILITY_CHIPS: { label: string; benefit: string; icon: IonName }[] = [
     icon: "airplane-outline",
   },
   {
-    label: "Remote — Global",
+    label: "Remote",
     benefit: "Cross-border Remote Allowed",
     icon: "globe-outline",
   },

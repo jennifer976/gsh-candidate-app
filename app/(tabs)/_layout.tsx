@@ -38,7 +38,6 @@ import {
 } from "@/lib/api-client";
 import { resumeCandidateReturnIntent } from "@/lib/candidate-return-intent";
 import { EASE, useReduceMotion } from "@/lib/motion";
-import { signupRoute } from "@/lib/onboardingFlow";
 import { colors, fontFamily, shadows } from "@/lib/theme";
 
 type IonName = ComponentProps<typeof Ionicons>["name"];
@@ -128,8 +127,7 @@ function useOnboardingGate(token: string | null) {
       setOnboardingReady(true);
       if (!done && !redirected.current) {
         redirected.current = true;
-        const route = signupRoute(2);
-        router.replace(route as never);
+        router.replace("/onboarding/profile-step");
       }
     });
     return () => {

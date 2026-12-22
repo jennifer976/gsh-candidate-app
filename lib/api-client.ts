@@ -1106,6 +1106,30 @@ export async function putOnboardingAnswer(body: {
   return apiFetchJson("/candidate/onboarding/answer", { method: "PUT", body: JSON.stringify(body) });
 }
 
+export type ProfileStepRole = { scheme: string; code?: string; label: string; schemeVersion?: string };
+
+export type ProfileStepBody = {
+  role: (ProfileStepRole & { pendingApproval: boolean }) | null;
+  skills: string[];
+  countries: string[];
+  remoteAnywhere: boolean;
+  rightToWork: "needs_sponsorship" | "has_right" | "both" | null;
+  optIn: boolean;
+};
+
+/** Saves the one-screen profile step, the same body the website sends. */
+export async function putOnboardingProfileStep(
+  body: ProfileStepBody,
+): Promise<import("@/lib/onboardingNative").OnboardingState> {
+  return apiFetchJson("/candidate/onboarding/profile-step", { method: "PUT", body: JSON.stringify(body) });
+}
+
+/** Titles admin has already approved, suggested beside the role library. */
+export async function fetchOccupationTitles(query: string): Promise<string[]> {
+  const data = await apiFetchJson<{ titles?: string[] }>(`/profile/occupation-titles?q=${encodeURIComponent(query)}`);
+  return Array.isArray(data?.titles) ? data.titles : [];
+}
+
 export async function postOnboardingChoice(
   choice: "now" | "later",
 ): Promise<import("@/lib/onboardingNative").OnboardingState> {

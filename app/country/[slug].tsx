@@ -97,7 +97,7 @@ export default function CountryHubScreen() {
       title: ac("Plan your move"),
       subtitle: ac("Visa, housing, and money after a hire."),
       icon: "compass",
-      href: "/relocation-help",
+      href: "/partners",
     },
     {
       title: ac("Find a specialist"),

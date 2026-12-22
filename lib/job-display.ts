@@ -126,7 +126,7 @@ export const VISA_ROUTE_OPTIONS = [
   "Switzerland work permit",
 ] as const;
 const MOBILITY_LABELS: Record<string, string> = {
-  [REMOTE_GLOBAL_MOBILITY_VALUE]: "Remote — Global",
+  [REMOTE_GLOBAL_MOBILITY_VALUE]: "Remote",
   "Remote Friendly": "Remote friendly",
   "Visa Sponsorship": "Visa sponsorship",
   "Relocation Support": "Relocation support",
@@ -262,7 +262,7 @@ export function getExternalListingLocationLabel(
         ?.trim() ?? "";
     if (locLine) return locLine;
     if (/\bremote\b|\bhybrid\b|\bwork from anywhere\b/i.test(summary)) {
-      return "Remote / hybrid — see listing";
+      return "Remote or hybrid, see listing";
     }
     const commaPlace = summary
       .match(/\b(?:in|at)\s+([A-Z][A-Za-z\s,]{2,60})/)?.[1]

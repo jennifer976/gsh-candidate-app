@@ -50,7 +50,7 @@ const GOALS: Goal[] = [
     icon: "airplane",
     title: "Plan a move",
     body: "Independent specialists for visas and housing. You stay free.",
-    route: "/relocation-help",
+    route: "/partners",
   },
 ];
 

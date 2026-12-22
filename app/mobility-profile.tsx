@@ -941,6 +941,6 @@ const styles = StyleSheet.create({
 
 export default withSignIn(MobilityProfileScreen, {
   icon: "person-outline",
-  title: "Build your candidate profile",
+  title: "Build your profile",
   body: "Sign in to add your skills, target countries and CV so employers can find you.",
 });

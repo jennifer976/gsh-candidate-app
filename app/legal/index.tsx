@@ -11,7 +11,7 @@ import { cardSurfaceStyle, colors, fontFamily, radii } from "@/lib/theme";
 
 const ROWS: { slug: string; title: string; sub: string }[] = [
   { slug: "privacy-policy", title: "Privacy Policy", sub: "How we use and protect personal data" },
-  { slug: "terms-and-conditions", title: "Terms & Conditions", sub: "Rules for using Global Sponsor Hub" },
+  { slug: "terms-and-conditions", title: "Job Seeker and General Terms", sub: "Rules for using Global Sponsor Hub" },
   { slug: "cookie-policy", title: "Cookie Policy", sub: "Cookies and similar technologies (web context)" },
   { slug: "acceptable-use", title: "Acceptable Use", sub: "Fair use of messaging, listings, and features" },
   { slug: "matching-explained", title: "Matching explained", sub: "How job and profile comparisons work" },

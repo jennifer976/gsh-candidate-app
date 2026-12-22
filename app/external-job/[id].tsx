@@ -124,7 +124,7 @@ export default function ExternalJobDetailScreen() {
   ].filter(Boolean).join(" · ");
   const location = getExternalListingLocationLabel(listing);
   const locationLabel = !location || location === "See listing for location" || location === "Location on employer site" ? t("jobLocationHint")
-    : location === "Remote / hybrid — see listing" ? t("jobRemoteHint") : location;
+    : location === "Remote or hybrid, see listing" ? t("jobRemoteHint") : location;
   const agencySiteUrl = normalizeAgencyWebsite(listing.agencyWebsite);
 
   const tag = noSponsorship

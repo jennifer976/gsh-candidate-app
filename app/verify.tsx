@@ -62,8 +62,8 @@ export default function VerifyScreen() {
     try {
       const data = await verifyOtpRequest(userId, c);
       setAuth(data.token, data.user);
-      // The native questions; they fall back to the step flow by themselves if they cannot load.
-      router.replace("/onboarding/questions");
+      // The one-screen profile step, the same five questions as the website.
+      router.replace("/onboarding/profile-step");
     } catch {
       setFeedback("That code could not be verified. Check it and try again.");
     } finally {

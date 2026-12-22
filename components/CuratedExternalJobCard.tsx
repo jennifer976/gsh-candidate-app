@@ -26,7 +26,7 @@ export function CuratedExternalJobCard({
   const locationLabel =
     rawLocation === "See listing for location"
       ? ""
-      : rawLocation === "Remote / hybrid — see listing"
+      : rawLocation === "Remote or hybrid, see listing"
         ? t("jobRemoteHint")
         : jobCountryLabel(rawLocation, locale);
   const isAgency = curatedListingPrimaryBadge(job) === "Agency";

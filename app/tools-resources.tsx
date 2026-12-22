@@ -54,7 +54,7 @@ export default function ToolsAndResourcesScreen() {
       icon: "compass",
       label: ac("Plan the visa, and the move"),
       hint: ac("Visa, housing, and money after a hire."),
-      href: "/relocation-help",
+      href: "/partners",
     },
     {
       icon: "git-compare",

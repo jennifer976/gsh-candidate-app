@@ -1,8 +1,8 @@
 {
   "en": {
-    "title": "Candidate FAQs",
+    "title": "Help and FAQs",
     "eyebrow": "help",
-    "intro": "Find answers about jobs, hiring, accounts and specialist requests.",
+    "intro": "Answers about jobs, hiring and moving.",
     "groups": [
       {
         "id": "general",
@@ -10,7 +10,7 @@
         "items": [
           {
             "q": "What is Global Sponsor Hub?",
-            "a": "Find international jobs and request independent help with a move. Candidates stay free. We do not recruit for you, run the move, or decide visa eligibility."
+            "a": "Find international jobs, hire across borders and browse independent specialists for help with moving. Job seekers use Global Sponsor Hub free."
           },
           {
             "q": "How do I contact support?",
@@ -21,12 +21,12 @@
             "a": "Open Settings and follow the account deletion steps. If you cannot sign in, contact support from your registered email. Read the Account deletion page for details about retained records."
           },
           {
-            "q": "Is there a candidate app?",
-            "a": "The candidate app uses the same account as the website. Follow published download links on the Jobs page when available. Employers, agencies and specialists use the website."
+            "q": "Is there a job seeker app?",
+            "a": "The job seeker app uses the same account as the website. Follow published download links on the Jobs page when available. Employers, agencies and specialists use the website."
           },
           {
             "q": "How do I update my profile?",
-            "a": "Sign in and open Profile. Add the role you want, skills, countries and a CV. Turn on Who can find and contact you? if you want employers or agencies to find you."
+            "a": "Sign in and open Profile in your dashboard. Job seekers can update their CV there and set discovery and messaging choices in Settings."
           },
           {
             "q": "What is the tree planting initiative?",
@@ -36,15 +36,15 @@
       },
       {
         "id": "candidate",
-        "title": "Candidates",
+        "title": "Job seekers",
         "items": [
           {
-            "q": "Is candidate access free?",
-            "a": "Yes. Creating a profile, exploring roles, and applying on Global Sponsor Hub are completely free. We don't charge candidates—employers and specialists cover the platform costs."
+            "q": "Is it free for job seekers?",
+            "a": "Yes. Creating a profile, exploring roles and applying on Global Sponsor Hub are free for job seekers."
           },
           {
             "q": "Do I need a credit card?",
-            "a": "No. You only need an email address to create your free account. There are no hidden fees, no trials, and no payment details required for candidates."
+            "a": "No. You only need an email address to create your free account. There are no hidden fees, no trials, and no payment details required for job seekers."
           },
           {
             "q": "Who can find my profile?",
@@ -55,7 +55,7 @@
             "a": "Create an account, verify your email and complete your profile. Search jobs and check each application route. You can track applications submitted on Global Sponsor Hub in your dashboard."
           },
           {
-            "q": "What do the job-source labels mean?",
+            "q": "What do the job sources mean?",
             "a": "A direct role with on-platform applications lets you apply here. Agency and external roles take you to the employer, recruiter or source website. Global Sponsor Hub does not receive applications submitted on those websites."
           },
           {
@@ -63,8 +63,8 @@
             "a": "No. Sponsorship, visa, sponsor-licence and relocation badges are employer- or source-provided unless a specific platform check is stated. Confirm support and eligibility with the employer and official sources."
           },
           {
-            "q": "How do I request a specialist?",
-            "a": "Browse the specialist directory, then sign up or log in. Create and manage requests in your dashboard. You can make more than one request. Before submitting, check which details you agree to share. Viewing a profile does not send a request."
+            "q": "How do I contact a specialist?",
+            "a": "Browse the specialist directory, open a profile, then use the specialist's website or listed contact. Job seekers can search roles, and employers can use their employer account. Viewing a profile does not share your details."
           }
         ]
       }
